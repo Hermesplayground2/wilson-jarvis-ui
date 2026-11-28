@@ -1,9 +1,9 @@
 {
-  "memory": 550,
+  "memory": 575,
   "memoryMax": 2800,
   "skills": 271,
   "status": "ONLINE",
   "mode": "tencent/hy4-flash:free",
   "queue": 59,
-  "lastUpdate": "2026-11-28T22:01:01Z"
+  "lastUpdate": "2026-11-28T22:30:56Z"
 }
