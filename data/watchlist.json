@@ -1,17 +1,17 @@
 [
   {
     "symbol": "SLV",
-    "price": 39.4,
-    "change": 6.2
+    "price": 39.5369,
+    "change": 6.57
   },
   {
     "symbol": "SPCX",
-    "price": 133.59,
-    "change": 4.83
+    "price": 132.62,
+    "change": 4.06
   },
   {
     "symbol": "RUM",
-    "price": 3.76,
-    "change": 6.67
+    "price": 3.75,
+    "change": 6.38
   }
 ]
