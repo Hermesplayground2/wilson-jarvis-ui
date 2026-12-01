@@ -1,34 +1,34 @@
 [
   {
-    "time": "2026-11-30 20:00:05",
-    "text": "bible-comment-notify-silent \u2014 silent (empty output)"
-  },
-  {
-    "time": "2026-11-30 20:00:05",
-    "text": "Silver level monitor \u2014 silent (empty output)"
-  },
-  {
-    "time": "2026-11-30 20:00:05",
-    "text": "Rate-limit watchdog \u2014 silent (empty output)"
-  },
-  {
-    "time": "2026-11-30 20:00:05",
-    "text": "Dashboard watchdog \u2014 silent (empty output)"
-  },
-  {
-    "time": "2026-11-30 20:00:04",
-    "text": "Signal gatekeeper \u2014 silent (empty output)"
-  },
-  {
-    "time": "2026-11-30 20:00:04",
-    "text": "Jarvis reminder check \u2014 silent (empty output)"
-  },
-  {
-    "time": "2026-11-30 20:00:04",
+    "time": "2026-11-30 20:30:58",
     "text": "Telegram Gateway Watchdog \u2014 silent (empty output)"
   },
   {
-    "time": "2026-11-30 20:00:04",
-    "text": "Delegation delivery watchdog \u2014 silent (empty output)"
+    "time": "2026-11-30 20:30:58",
+    "text": "Dashboard watchdog \u2014 silent (empty output)"
+  },
+  {
+    "time": "2026-11-30 20:30:57",
+    "text": "LAN-IP change alert \u2014 silent (empty output)"
+  },
+  {
+    "time": "2026-11-30 20:30:57",
+    "text": "Jarvis reminder check \u2014 silent (empty output)"
+  },
+  {
+    "time": "2026-11-30 20:30:57",
+    "text": "bible-comment-notify-silent \u2014 silent (empty output)"
+  },
+  {
+    "time": "2026-11-30 20:30:57",
+    "text": "Signal gatekeeper \u2014 silent (empty output)"
+  },
+  {
+    "time": "2026-11-30 20:30:11",
+    "text": "Jarvis research relay \u2014 no_change (agent run suppressed)"
+  },
+  {
+    "time": "2026-11-30 20:29:58",
+    "text": "Wilson voice keep-alive \u2014 silent (empty output)"
   }
 ]
