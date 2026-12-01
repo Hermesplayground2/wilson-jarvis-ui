@@ -1,9 +1,9 @@
 {
-  "memory": 375,
+  "memory": 200,
   "memoryMax": 2800,
   "skills": 272,
   "status": "ONLINE",
-  "mode": "gemini-3.5-flash-lite",
+  "mode": "stepfun/step-3.7-flash:free",
   "queue": 61,
-  "lastUpdate": "2026-12-01T12:00:08Z"
+  "lastUpdate": "2026-12-01T12:30:07Z"
 }
