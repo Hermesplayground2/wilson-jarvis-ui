@@ -1,9 +1,9 @@
 {
-  "memory": 950,
+  "memory": 875,
   "memoryMax": 2800,
   "skills": 272,
   "status": "ONLINE",
   "mode": "poolside/laguna-xs-2.1:free",
   "queue": 61,
-  "lastUpdate": "2026-12-01T04:30:17Z"
+  "lastUpdate": "2026-12-01T05:00:18Z"
 }
