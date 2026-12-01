@@ -1,8 +1,8 @@
 [
   {
     "symbol": "SLV",
-    "price": 38.75,
-    "change": -0.13
+    "price": 38.7004,
+    "change": -0.26
   },
   {
     "symbol": "PAAS.TO",
@@ -11,12 +11,12 @@
   },
   {
     "symbol": "SPCX",
-    "price": 137.1,
-    "change": -0.59
+    "price": 136.66,
+    "change": -0.91
   },
   {
     "symbol": "RUM",
-    "price": 3.9,
-    "change": 0.52
+    "price": 3.93,
+    "change": 1.29
   }
 ]

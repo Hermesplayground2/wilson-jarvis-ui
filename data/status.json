@@ -1,9 +1,9 @@
 {
-  "memory": 925,
+  "memory": 975,
   "memoryMax": 2800,
   "skills": 272,
   "status": "ONLINE",
-  "mode": "nvidia/nemotron-3-ultra-550b-a55b:free",
+  "mode": "stepfun/step-3.7-flash:free",
   "queue": 61,
-  "lastUpdate": "2026-12-01T00:01:01Z"
+  "lastUpdate": "2026-12-01T00:30:57Z"
 }
