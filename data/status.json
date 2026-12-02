@@ -1,9 +1,9 @@
 {
-  "memory": 475,
+  "memory": 225,
   "memoryMax": 2800,
   "skills": 272,
   "status": "ONLINE",
   "mode": "stepfun/step-3.7-flash:free",
   "queue": 61,
-  "lastUpdate": "2026-12-02T18:30:31Z"
+  "lastUpdate": "2026-12-02T19:00:32Z"
 }
