@@ -1,9 +1,9 @@
 {
-  "memory": 700,
+  "memory": 375,
   "memoryMax": 2800,
   "skills": 272,
   "status": "ONLINE",
   "mode": "auto",
   "queue": 51,
-  "lastUpdate": "2026-12-03T22:00:49Z"
+  "lastUpdate": "2026-12-03T22:30:49Z"
 }
