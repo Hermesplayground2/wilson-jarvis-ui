@@ -9,11 +9,12 @@
  *
  * Bump CACHE whenever a shell file changes, or phones keep the old build.
  */
-const CACHE = 'wilson-jarvis-v4';
+const CACHE = 'wilson-jarvis-v6';
 
 const SHELL = [
   './',
   './index.html',
+  './voice.js',
   './manifest.json',
   './icon-192.png',
   './icon-512.png',
@@ -49,9 +50,15 @@ self.addEventListener('activate', (event) => {
 
 self.addEventListener('fetch', (event) => {
   const req = event.request;
-  if (req.method !== 'GET') return;
-
   const url = new URL(req.url);
+
+  // The voice server and ntfy topic are live and change when the tunnel
+  // restarts. Never cache them, even if a future build proxies /api.
+  if (url.hostname === 'ntfy.sh' || url.hostname.endsWith('.ntfy.sh')) return;
+  if (url.pathname.includes('/api/')) return;
+  if (req.headers.get('X-Jarvis-Key')) return;
+
+  if (req.method !== 'GET') return;
   if (url.origin !== self.location.origin) return;
 
   if (url.pathname.includes('/data/')) {
