@@ -1034,7 +1034,13 @@
     safeDecode,
     sendText,
     startCall,
-    endCall
+    endCall,
+    openSetup,
+    ready() { return !!(getKey() && (getUrl() || getTopic())); },
+    url: getUrl,
+    topic: getTopic,
+    refreshUrl: refreshUrlFromNtfy,
+    api(path, opts) { return apiFetch(path, Object.assign({ quiet: true }, opts || {})); }
   };
 
   if (document.readyState === 'loading') document.addEventListener('DOMContentLoaded', boot);

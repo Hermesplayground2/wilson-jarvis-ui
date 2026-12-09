@@ -155,6 +155,23 @@ async function apiTests(base) {
   });
   const backJs = await back.json();
   assert(backJs.bot === 'vision', JSON.stringify(backJs));
+
+  const services = await fetch(base + '/api/services', { headers });
+  const svc = await services.json();
+  assert(services.status === 200 && svc.ok === true, 'services ' + services.status);
+  assert(svc.services.gateway.name === 'Hermes Gateway' && svc.services.gateway.ok === true, JSON.stringify(svc.services));
+  assert(svc.services.rotator && svc.services.tts && svc.services.voice, 'missing service');
+  const deniedSvc = await fetch(base + '/api/services', { headers: { 'X-Jarvis-Key': 'nope' } });
+  assert(deniedSvc.status === 401, 'services auth ' + deniedSvc.status);
+  const restarted = await fetch(base + '/api/gateway/restart', { method: 'POST', headers });
+  const restartJs = await restarted.json();
+  assert(restarted.status === 200 && restartJs.restarted === true && restartJs.healthy === true, JSON.stringify(restartJs));
+  const cooling = await fetch(base + '/api/gateway/restart', { method: 'POST', headers });
+  const coolJs = await cooling.json();
+  assert(cooling.status === 429 && coolJs.ok === false, 'cooldown ' + cooling.status + ' ' + JSON.stringify(coolJs));
+  // The good key clears the wrong-key counter. Cooldown stays on the restart route.
+  const pingAgain = await fetch(base + '/api/ping', { headers });
+  assert(pingAgain.status === 200, 'ping after services ' + pingAgain.status);
 }
 
 function scanSources() {
@@ -165,7 +182,7 @@ function scanSources() {
     assert(!/trycloudflare\.com\/[a-z0-9-]{8,}/i.test(text), name + ' contains a tunnel host');
   }
   const sw = fs.readFileSync(path.join(ROOT, 'sw.js'), 'utf8');
-  assert(sw.includes('wilson-jarvis-v5'), 'cache version');
+  assert(sw.includes('wilson-jarvis-v6'), 'cache version');
   assert(sw.includes('./voice.js'), 'voice.js precached');
   assert(sw.includes('ntfy.sh'), 'ntfy bypass');
   assert(sw.includes('/api/'), 'api bypass');
@@ -178,10 +195,13 @@ function scanSources() {
 }
 
 async function shot(page, name) {
-  fs.mkdirSync(ARTIFACTS, { recursive: true });
-  const file = path.join(ARTIFACTS, name);
+  const keep = name.startsWith('hud_');
+  if (keep) await new Promise((r) => setTimeout(r, 450));
+  const dir = keep ? ARTIFACTS : '/tmp/voice-shots';
+  fs.mkdirSync(dir, { recursive: true });
+  const file = path.join(dir, name);
   await page.screenshot({ path: file });
-  shots.push(file);
+  if (keep) shots.push(file);
 }
 
 async function browserTests(origin, mockUrl) {
@@ -306,13 +326,48 @@ async function browserTests(origin, mockUrl) {
     assert(parsed.picked === 'https://new.example/voice', parsed.picked);
 
     await page.waitForFunction(() => document.getElementById('memValue').textContent.includes('375'));
+    await page.click('[data-pane="pane-home"]');
+    await page.waitForFunction(() => document.getElementById('svcList').innerText.includes('Hermes Gateway'), { timeout: 8000 });
+    await page.waitForFunction(() => document.getElementById('svcList').innerText.includes('Phone Voice'));
+    const homeNav = await page.$eval('[data-pane="pane-home"]', (el) => el.classList.contains('active'));
+    assert(homeNav, 'home tab not selected');
+    await shot(page, 'hud_home_final.png');
+    await page.click('#restartBtn');
+    await page.waitForFunction(() => document.getElementById('restartBtn').textContent.includes('Tap again'));
+    await page.click('#restartBtn');
+    await page.waitForFunction(() => /restarted and healthy/i.test(document.getElementById('svcMsg').textContent), { timeout: 10000 });
+    await shot(page, 'hud_restarted_final.png');
     await page.click('[data-pane="pane-memory"]');
     await page.waitForFunction(() => document.getElementById('memoryList').innerText.includes('Topics tracked'));
+    await page.type('#memFilter', 'bible');
+    await page.waitForFunction(() => {
+      const text = document.getElementById('memoryList').innerText;
+      return text.includes('bible') && !text.includes('adb quoting');
+    });
+    await page.evaluate(() => {
+      const el = document.getElementById('memFilter');
+      el.value = '';
+      el.dispatchEvent(new Event('input', { bubbles: true }));
+    });
+    await page.waitForFunction(() => document.getElementById('memoryList').innerText.includes('Topics tracked'));
+    await shot(page, 'hud_memory_final.png');
     await page.type('#cmdInput', 'status check');
     await page.click('#sendBtn');
     await page.waitForFunction(() =>
       document.getElementById('pane-command').classList.contains('active')
       && document.getElementById('chatFeed').innerText.includes('status check'));
+    await page.type('#logFilter', 'watchdog');
+    await page.waitForFunction(() => {
+      const text = document.getElementById('chatFeed').innerText;
+      return text.toLowerCase().includes('watchdog') && !text.includes('status check');
+    });
+    await page.evaluate(() => {
+      const el = document.getElementById('logFilter');
+      el.value = '';
+      el.dispatchEvent(new Event('input', { bubbles: true }));
+    });
+    await page.waitForFunction(() => document.getElementById('chatFeed').innerText.includes('status check'));
+    await shot(page, 'hud_log_final.png');
     await page.click('[data-pane="pane-call"]');
     await page.waitForFunction(() => document.getElementById('pane-call').classList.contains('active'));
     const voiceNav = await page.$eval('[data-pane="pane-call"]', (el) => el.classList.contains('active'));
@@ -425,7 +480,7 @@ async function browserTests(origin, mockUrl) {
       }
       return { names, urls };
     });
-    assert(cacheReport.names.includes('wilson-jarvis-v5'), JSON.stringify(cacheReport.names));
+    assert(cacheReport.names.includes('wilson-jarvis-v6'), JSON.stringify(cacheReport.names));
     assert(!cacheReport.urls.some((u) => u.includes('ntfy.sh') || u.includes('/api/')), JSON.stringify(cacheReport.urls));
     assert(cacheReport.urls.some((u) => u.includes('voice.js')), 'voice.js not cached');
 

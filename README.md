@@ -18,5 +18,5 @@ https://hermesplayground2.github.io/wilson-jarvis-ui/index.html#pane-call&k=YOUR
 
 The same three fields are under Voice → Setup, with Test connection. When a request to the saved URL fails, the page reads `https://ntfy.sh/<topic>/json?poll=1&since=24h`, takes the last message that is an https URL, and retries once.
 
-GitHub Pages serves the default branch. Merging there publishes the page. Reopen the home-screen icon once so the new service worker (`wilson-jarvis-v5`) replaces the old cache.
+GitHub Pages serves the default branch. Merging there publishes the page. Reopen the home-screen icon once so the new service worker (`wilson-jarvis-v6`) replaces the old cache.
 

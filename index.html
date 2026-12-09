@@ -66,13 +66,20 @@
     100% { transform: translateX(320%); }
   }
   .brand {
-    font-size: 16px; font-weight: 700; letter-spacing: 3px;
+    font-size: 15px; font-weight: 700; letter-spacing: 1.5px;
     text-transform: uppercase; color: var(--accent);
     text-shadow: 0 0 18px rgba(123, 226, 255, 0.35);
     white-space: nowrap;
   }
   .top-right { display: flex; align-items: center; gap: 10px; }
-  .status { font-size: 11px; color: var(--mid); display: flex; align-items: center; gap: 6px; white-space: nowrap; }
+  .status { font-size: 13px; color: #c8e6ff; font-weight: 700; display: flex; align-items: center; gap: 6px; white-space: nowrap; }
+  .hud-icon {
+    width: 36px; height: 36px; border-radius: 10px; flex-shrink: 0;
+    border: 1px solid var(--line); background: var(--panel); color: var(--accent);
+    font-size: 22px; font-weight: 700; line-height: 1;
+    display: flex; align-items: center; justify-content: center;
+  }
+  .hud-icon:active { background: #0c1c29; }
   .dot {
     width: 7px; height: 7px; border-radius: 50%;
     background: var(--up);
@@ -115,9 +122,11 @@
   .pane.active { opacity: 1; pointer-events: auto; transform: translateX(0); }
   .pane.leaving { transform: translateX(-14px); }
   .pane h2 {
-    font-size: 11px; text-transform: uppercase; letter-spacing: 2.5px;
-    color: var(--dim); margin-bottom: 9px;
+    font-size: 13px; text-transform: uppercase; letter-spacing: 2px;
+    color: var(--accent); margin-bottom: 9px; font-weight: 700;
   }
+  .pane-head { display: flex; align-items: center; justify-content: space-between; gap: 8px; margin-bottom: 8px; }
+  .pane-head h2 { margin-bottom: 0; }
 
   /* --------------------------------------------------------- entrance anim */
   @keyframes riseIn {
@@ -133,13 +142,13 @@
   .card {
     background: var(--panel);
     border-left: 2px solid var(--line);
-    padding: 12px; margin-bottom: 8px;
-    border-radius: 0 8px 8px 0;
+    padding: 14px; margin-bottom: 8px;
+    border-radius: 0 10px 10px 0;
     transition: border-color 0.25s ease, background 0.25s ease;
   }
   .card.active { border-color: var(--accent); background: #0c1c29; }
-  .card .meta { font-size: 11px; color: var(--dim); margin-bottom: 4px; }
-  .card .body { font-size: 14px; line-height: 1.45; }
+  .card .meta { font-size: 12px; color: var(--accent); font-weight: 700; letter-spacing: 0.6px; text-transform: uppercase; margin-bottom: 4px; }
+  .card .body { font-size: 16px; font-weight: 600; line-height: 1.4; color: #c8e6ff; }
 
   /* -------------------------------------------------------------- skeleton */
   .skel {
@@ -158,7 +167,7 @@
     display: flex; justify-content: space-between; align-items: center;
     background: var(--panel);
     border-left: 2px solid var(--line);
-    padding: 10px 12px; margin-bottom: 6px;
+    padding: 14px 12px; margin-bottom: 6px; min-height: 56px;
     border-radius: 0 8px 8px 0;
     transition: background 0.5s ease, border-color 0.5s ease;
   }
@@ -172,9 +181,9 @@
     0% { background: rgba(255, 90, 90, 0.22); border-color: var(--down); }
     100% { background: var(--panel); border-color: var(--line); }
   }
-  .watch-symbol { font-weight: 600; font-size: 14px; letter-spacing: 0.5px; }
-  .watch-price { font-size: 16px; font-weight: 700; font-variant-numeric: tabular-nums; }
-  .watch-change { font-size: 12px; margin-top: 2px; }
+  .watch-symbol { font-weight: 700; font-size: 16px; letter-spacing: 0.4px; color: #c8e6ff; }
+  .watch-price { font-size: 18px; font-weight: 700; font-variant-numeric: tabular-nums; }
+  .watch-change { font-size: 14px; font-weight: 700; margin-top: 2px; }
   .up { color: var(--up); }
   .down { color: var(--down); }
 
@@ -189,13 +198,13 @@
   .cmd-row { display: flex; gap: 8px; }
   .cmd-input {
     flex: 1; background: var(--panel); border: 1px solid var(--line);
-    border-radius: 10px; padding: 12px 14px; color: #c8e6ff; font-size: 15px;
+    border-radius: 10px; padding: 14px; color: #c8e6ff; font-size: 16px; min-height: 52px;
     outline: none; transition: border-color 0.2s ease, box-shadow 0.2s ease;
   }
   .cmd-input:focus { border-color: var(--accent); box-shadow: 0 0 0 2px rgba(123, 226, 255, 0.12); }
-  .cmd-input::placeholder { color: #3c5a6e; }
+  .cmd-input::placeholder { color: var(--mid); }
   .cmd-btn {
-    width: 44px; height: 44px; border-radius: 10px;
+    width: 52px; height: 52px; border-radius: 10px; flex-shrink: 0;
     border: 1px solid var(--line); background: var(--panel); color: var(--accent);
     font-size: 18px; display: flex; align-items: center; justify-content: center;
     transition: transform 0.12s ease, background 0.2s ease;
@@ -203,8 +212,8 @@
   .cmd-btn:active { transform: scale(0.9); background: #0c1c29; }
   .nav { display: flex; justify-content: space-around; margin-top: 10px; }
   .nav-btn {
-    flex: 1; padding: 10px; border: none; background: transparent;
-    color: var(--dim); font-size: 11px; text-transform: uppercase;
+    flex: 1; padding: 12px 4px; min-height: 48px; border: none; background: transparent;
+    color: var(--mid); font-size: 12px; text-transform: uppercase;
     letter-spacing: 1.5px; font-weight: 600; border-radius: 8px;
     position: relative; overflow: hidden;
     transition: color 0.2s ease, background 0.2s ease, transform 0.12s ease;
@@ -220,7 +229,7 @@
     to { transform: scale(3.2); opacity: 0; }
   }
   .ago {
-    text-align: center; font-size: 10px; color: #2f5a72;
+    text-align: center; font-size: 12px; color: var(--mid); font-weight: 700;
     margin-top: 8px; letter-spacing: 1px; text-transform: uppercase;
   }
   .ago.spin::before {
@@ -236,14 +245,14 @@
     border-radius: 10px; padding: 10px;
     position: relative; overflow: hidden;
   }
-  .tile h4 { font-size: 10px; text-transform: uppercase; letter-spacing: 2px; color: var(--dim); margin-bottom: 5px; }
+  .tile h4 { font-size: 12px; text-transform: uppercase; letter-spacing: 1.4px; color: var(--mid); margin-bottom: 5px; font-weight: 700; }
   .tile .value {
-    font-size: 19px; color: var(--accent); font-weight: 700;
+    font-size: 22px; color: var(--accent); font-weight: 700;
     font-variant-numeric: tabular-nums;
     line-height: 1.15;
     overflow-wrap: anywhere;
   }
-  .tile .sub { font-size: 11px; color: var(--mid); margin-top: 3px; overflow-wrap: anywhere; }
+  .tile .sub { font-size: 13px; color: #c8e6ff; margin-top: 3px; overflow-wrap: anywhere; }
   .bar { height: 3px; background: var(--line); border-radius: 2px; margin-top: 8px; overflow: hidden; }
   .bar > i {
     display: block; height: 100%; width: 0%;
@@ -271,6 +280,57 @@
     background-size: 100% 4px; z-index: 50;
   }
   .hidden { display: none; }
+  .hud-search {
+    width: 100%; margin: 0 0 10px; min-height: 48px; padding: 12px 14px;
+    background: var(--panel); border: 1px solid var(--line); border-radius: 10px;
+    color: #c8e6ff; font-size: 16px; font-weight: 600;
+  }
+  .hud-search:focus { border-color: var(--accent); outline: none; box-shadow: 0 0 0 2px rgba(123, 226, 255, 0.12); }
+  .hud-search::placeholder { color: var(--mid); }
+  .empty {
+    color: #c8e6ff; background: var(--panel); border-left: 2px solid var(--dim);
+    padding: 14px; border-radius: 0 10px 10px 0; font-size: 16px; font-weight: 600; margin-bottom: 8px;
+  }
+  .svc-card {
+    background: var(--panel); border: 1px solid var(--line); border-radius: 12px;
+    padding: 12px; margin-bottom: 12px;
+  }
+  .svc-head { display: flex; align-items: center; justify-content: space-between; gap: 8px; margin-bottom: 8px; }
+  .svc-head h2 { margin: 0; }
+  .hud-btn {
+    min-height: 44px; padding: 0 14px; border-radius: 10px;
+    background: #020a12; color: var(--accent); border: 1px solid var(--line);
+    font-size: 15px; font-weight: 700; font-family: inherit;
+  }
+  .hud-btn.block { display: block; width: 100%; min-height: 52px; margin-top: 8px; }
+  .hud-btn.block.hidden, #restartBtn.hidden { display: none; }
+  .svc-row {
+    display: flex; align-items: center; gap: 10px;
+    min-height: 44px; padding: 4px 0;
+    border-top: 1px solid var(--line);
+  }
+  .svc-row:first-child { border-top: none; }
+  .svc-dot { width: 12px; height: 12px; border-radius: 50%; flex-shrink: 0; }
+  .svc-dot.ok { background: var(--up); box-shadow: 0 0 10px rgba(90, 255, 122, 0.75); }
+  .svc-dot.bad { background: var(--down); box-shadow: 0 0 10px rgba(255, 90, 90, 0.75); }
+  .svc-name { flex: 1; font-size: 16px; font-weight: 700; color: #c8e6ff; }
+  .svc-meta { font-size: 14px; font-weight: 700; color: var(--accent); font-variant-numeric: tabular-nums; }
+  #restartBtn {
+    width: 100%; min-height: 56px; margin-top: 4px;
+    background: var(--down); color: #020408; border: none; border-radius: 10px;
+    font-size: 18px; font-weight: 800; letter-spacing: 0.4px; font-family: inherit;
+  }
+  #restartBtn.armed { background: #ffb84d; }
+  #restartBtn.busy { opacity: 0.9; }
+  #restartBtn.busy::before {
+    content: '';
+    display: inline-block; width: 14px; height: 14px; margin-right: 8px;
+    border: 2px solid #020408; border-top-color: transparent; border-radius: 50%;
+    vertical-align: -2px; animation: spin 0.8s linear infinite;
+  }
+  #svcMsg { min-height: 1.2em; margin-top: 8px; font-size: 16px; font-weight: 700; color: #c8e6ff; }
+  #svcMsg.ok { color: var(--up); }
+  #svcMsg.bad { color: var(--down); }
 
   /* --------------------------------------------------------------- voice call
      High contrast on purpose: the phone screen is cracked and dim, and the
@@ -564,6 +624,7 @@
   <div class="topbar">
     <div class="brand">Wilson // Jarvis</div>
     <div class="top-right">
+      <button type="button" class="hud-icon" id="hudRefresh" aria-label="Refresh">↻</button>
       <button class="install" id="installBtn">Install</button>
       <div class="status"><span class="dot" id="statusDot"></span><span id="systemStatus">ACTIVE</span></div>
     </div>
@@ -571,7 +632,18 @@
 
   <div class="panes">
     <div class="pane active" id="pane-home">
-      <h2>Status</h2>
+      <div id="dashNote" class="empty hidden"></div>
+      <section class="svc-card" id="svcCard">
+        <div class="svc-head">
+          <h2>Services</h2>
+          <button type="button" class="hud-btn" id="svcRefresh">Refresh</button>
+        </div>
+        <button type="button" id="restartBtn">Restart Gateway</button>
+        <div id="svcMsg" role="status"></div>
+        <div id="svcList"></div>
+        <button type="button" class="hud-btn block hidden" id="svcSetup">Open voice setup</button>
+      </section>
+      <div class="pane-head"><h2>Status</h2></div>
       <div class="tiles">
         <div class="tile rise" style="--i:0">
           <h4>Memory</h4><div class="value" id="memValue">--</div><div class="sub" id="memSub">--</div>
@@ -579,19 +651,21 @@
         </div>
         <div class="tile rise" style="--i:1"><h4>Queue</h4><div class="value" id="queueValue">--</div><div class="sub">scheduled</div></div>
         <div class="tile rise" style="--i:2"><h4>Skills</h4><div class="value" id="skillsValue">--</div><div class="sub">installed</div></div>
-        <div class="tile rise" style="--i:3"><h4>Mode</h4><div class="value" id="modeValue" style="font-size:15px;">--</div><div class="sub" id="modeSub">model</div></div>
+        <div class="tile rise" style="--i:3"><h4>Mode</h4><div class="value" id="modeValue" style="font-size:16px;">--</div><div class="sub" id="modeSub">model</div></div>
       </div>
       <h2>Watchlist</h2>
       <div id="watchlist"><div class="skel"></div><div class="skel"></div></div>
     </div>
 
     <div class="pane" id="pane-memory">
-      <h2>Memory</h2>
+      <div class="pane-head"><h2>Memory</h2></div>
+      <input id="memFilter" class="hud-search" type="text" placeholder="Filter memory" autocomplete="off" enterkeyhint="search">
       <div id="memoryList"><div class="skel"></div><div class="skel"></div><div class="skel"></div></div>
     </div>
 
     <div class="pane" id="pane-command">
-      <h2>Command</h2>
+      <div class="pane-head"><h2>Log</h2></div>
+      <input id="logFilter" class="hud-search" type="text" placeholder="Filter log" autocomplete="off" enterkeyhint="search">
       <div id="chatFeed"><div class="skel"></div><div class="skel"></div></div>
     </div>
     <div class="pane" id="pane-call">
@@ -689,22 +763,103 @@
     }, dur + 250);
   }
 
+  let lastMemory = [];
+  let lastCommands = [];
+  const localEchoes = [];
+
+  function paintMemory() {
+    const list = $('memoryList');
+    if (!list) return;
+    const q = (($('memFilter') && $('memFilter').value) || '').trim().toLowerCase();
+    const filtered = lastMemory.filter((item) => !q || String(item.text || '').toLowerCase().includes(q));
+    list.replaceChildren();
+    if (!filtered.length) {
+      const empty = document.createElement('div');
+      empty.className = 'empty';
+      empty.textContent = q ? 'Nothing matches that filter.' : 'No memory items yet.';
+      list.appendChild(empty);
+      return;
+    }
+    filtered.forEach((item, i) => {
+      const card = document.createElement('div');
+      card.className = 'card' + (item.active ? ' active' : '');
+      const body = document.createElement('div');
+      body.className = 'body';
+      body.textContent = item.text || '';
+      card.appendChild(body);
+      list.appendChild(card);
+      void i;
+    });
+  }
+
   function renderMemory(items) {
-    $('memoryList').innerHTML = items.map((item, i) =>
-      `<div class="card rise${item.active ? ' active' : ''}" style="--i:${i}"><div class="body">${esc(item.text)}</div></div>`
-    ).join('');
+    lastMemory = Array.isArray(items) ? items : [];
+    paintMemory();
+  }
+
+  function paintChat() {
+    const feed = $('chatFeed');
+    if (!feed) return;
+    const q = (($('logFilter') && $('logFilter').value) || '').trim().toLowerCase();
+    const echoes = localEchoes.filter((line) => {
+      const blob = ((line.time || '') + ' ' + (line.text || '')).toLowerCase();
+      return !q || blob.includes(q);
+    });
+    const filtered = lastCommands.filter((line) => {
+      const blob = ((line.time || '') + ' ' + (line.text || '')).toLowerCase();
+      return !q || blob.includes(q);
+    });
+    feed.replaceChildren();
+    let shown = 0;
+    echoes.forEach((line) => {
+      const card = document.createElement('div');
+      card.className = 'card local-echo';
+      const meta = document.createElement('div');
+      meta.className = 'meta';
+      meta.textContent = line.time || 'local echo';
+      const body = document.createElement('div');
+      body.className = 'body';
+      body.textContent = line.text || '';
+      card.appendChild(meta);
+      card.appendChild(body);
+      feed.appendChild(card);
+      shown += 1;
+    });
+    if (!filtered.length && !shown) {
+      const empty = document.createElement('div');
+      empty.className = 'empty';
+      empty.textContent = q ? 'Nothing matches that filter.' : 'No log lines yet.';
+      feed.appendChild(empty);
+      return;
+    }
+    filtered.forEach((line) => {
+      const card = document.createElement('div');
+      card.className = 'card';
+      const meta = document.createElement('div');
+      meta.className = 'meta';
+      meta.textContent = line.time || '';
+      const body = document.createElement('div');
+      body.className = 'body';
+      body.textContent = line.text || '';
+      card.appendChild(meta);
+      card.appendChild(body);
+      feed.appendChild(card);
+    });
   }
 
   function renderChat(lines) {
-    $('chatFeed').innerHTML = lines.map((line, i) =>
-      `<div class="card rise" style="--i:${i}"><div class="meta">${esc(line.time)}</div><div class="body">${esc(line.text)}</div></div>`
-    ).join('');
+    lastCommands = Array.isArray(lines) ? lines : [];
+    paintChat();
   }
 
   // Remember the last price per symbol so a change can flash.
   const lastPrice = {};
 
   function renderWatchlist(items) {
+    if (!items.length) {
+      $('watchlist').innerHTML = '<div class="empty">No watchlist prices yet.</div>';
+      return;
+    }
     $('watchlist').innerHTML = items.map((item, i) => {
       const cls = item.change >= 0 ? 'up' : 'down';
       const sign = item.change >= 0 ? '+' : '';
@@ -775,12 +930,14 @@
       $('modeSub').textContent = model.includes('/') ? model.split('/')[0] : 'model';
 
       $('systemStatus').textContent = status.status || 'ACTIVE';
+      dashNote('');
 
       lastOk = Date.now();
       markAgo(true);
     } catch (e) {
       console.error('refresh', e);
       markAgo(false);
+      dashNote('Could not load the dashboard. Tap refresh in the header.');
     } finally {
       $('ago').classList.remove('spin');
     }
@@ -799,6 +956,7 @@
     const setupStillThere = /(^#|&)(k|u|t)=/.test(hash);
     if (!setupStillThere && hash !== '#' + id) history.replaceState(null, '', '#' + id);
     if (!silent) buzz(8);
+    if (id === 'pane-home') loadServices({ keepMessage: true });
   }
 
   document.querySelectorAll('.nav-btn').forEach(btn => {
@@ -823,11 +981,8 @@
     input.value = '';
     buzz(15);
 
-    const feed = $('chatFeed');
-    const line = document.createElement('div');
-    line.className = 'card rise';
-    line.innerHTML = `<div class="meta">local echo</div><div class="body">${esc(text)}</div>`;
-    feed.prepend(line);
+    localEchoes.unshift({ time: 'local echo', text });
+    paintChat();
     switchPane('pane-command', true);
     // Not delivered: there is no backend attached. Re-point this at a live
     // endpoint to make the command pane real.
@@ -836,6 +991,193 @@
   $('cmdInput').addEventListener('keydown', (e) => {
     if (e.key === 'Enter') $('sendBtn').click();
   });
+
+  if ($('memFilter')) $('memFilter').addEventListener('input', paintMemory);
+  if ($('logFilter')) $('logFilter').addEventListener('input', paintChat);
+  if ($('hudRefresh')) $('hudRefresh').addEventListener('click', () => { refresh(); loadServices(); });
+
+  // ---------------------------------------------------- live services + restart
+  const SVC_ORDER = ['gateway', 'rotator', 'tts', 'voice'];
+  let restarting = false;
+  let restartArmed = false;
+  let restartArmTimer = null;
+
+  function dashNote(text) {
+    const el = $('dashNote');
+    if (!el) return;
+    el.textContent = text || '';
+    el.classList.toggle('hidden', !text);
+  }
+
+  function svcMsg(text, kind) {
+    const el = $('svcMsg');
+    if (!el) return;
+    el.textContent = text || '';
+    el.className = kind || '';
+  }
+
+  function showSvcSetup(on) {
+    const btn = $('svcSetup');
+    if (btn) btn.classList.toggle('hidden', !on);
+  }
+
+  function resetRestartButton() {
+    restartArmed = false;
+    clearTimeout(restartArmTimer);
+    const btn = $('restartBtn');
+    if (!btn || restarting) return;
+    btn.textContent = 'Restart Gateway';
+    btn.classList.remove('armed', 'busy');
+    btn.disabled = false;
+  }
+
+  function renderServices(data) {
+    const list = $('svcList');
+    if (!list) return;
+    const services = (data && data.services) || {};
+    const keys = SVC_ORDER.filter((k) => services[k]).concat(
+      Object.keys(services).filter((k) => !SVC_ORDER.includes(k))
+    );
+    list.replaceChildren();
+    if (!keys.length) {
+      const empty = document.createElement('div');
+      empty.className = 'empty';
+      empty.textContent = 'No services reported.';
+      list.appendChild(empty);
+      return;
+    }
+    keys.forEach((key) => {
+      const svc = services[key] || {};
+      const row = document.createElement('div');
+      row.className = 'svc-row';
+      const dot = document.createElement('span');
+      dot.className = 'svc-dot ' + (svc.ok ? 'ok' : 'bad');
+      const name = document.createElement('div');
+      name.className = 'svc-name';
+      name.textContent = svc.name || key;
+      const meta = document.createElement('div');
+      meta.className = 'svc-meta';
+      const port = svc.port != null ? ':' + svc.port : '';
+      const ms = svc.ms != null ? svc.ms + ' ms' : '';
+      meta.textContent = [port, ms].filter(Boolean).join(' · ');
+      row.appendChild(dot);
+      row.appendChild(name);
+      row.appendChild(meta);
+      list.appendChild(row);
+    });
+  }
+
+  async function loadServices(opts) {
+    const voice = window.WilsonVoice;
+    const restartBtn = $('restartBtn');
+    if (!voice || !voice.ready()) {
+      const list = $('svcList');
+      if (list) {
+        list.replaceChildren();
+        const empty = document.createElement('div');
+        empty.className = 'empty';
+        empty.textContent = 'Add the phone key and server to see live services.';
+        list.appendChild(empty);
+      }
+      if (restartBtn) restartBtn.classList.add('hidden');
+      showSvcSetup(true);
+      if (!restarting) svcMsg('');
+      return;
+    }
+    if (restartBtn) restartBtn.classList.remove('hidden');
+    showSvcSetup(false);
+    try {
+      if (!voice.url() && voice.topic()) {
+        try { await voice.refreshUrl(); } catch (e) {}
+      }
+      const r = await voice.api('/api/services', { timeout: 12000 });
+      let js = {};
+      try { js = await r.json(); } catch (e) { js = {}; }
+      if (r.status === 401) {
+        svcMsg('Wrong key. Open voice setup and paste it again.', 'bad');
+        showSvcSetup(true);
+        return;
+      }
+      if (!r.ok) {
+        svcMsg('Services returned an error (' + r.status + ').', 'bad');
+        return;
+      }
+      renderServices(js);
+      if (!(opts && opts.keepMessage)) svcMsg('');
+    } catch (err) {
+      if (err && err.code === 'timeout') svcMsg('The voice server did not answer.', 'bad');
+      else svcMsg('Could not reach the voice server.', 'bad');
+    }
+  }
+
+  async function restartGateway() {
+    const voice = window.WilsonVoice;
+    const btn = $('restartBtn');
+    if (!voice || !voice.ready() || restarting) return;
+    restarting = true;
+    restartArmed = false;
+    clearTimeout(restartArmTimer);
+    if (btn) {
+      btn.disabled = true;
+      btn.classList.remove('armed');
+      btn.classList.add('busy');
+      btn.textContent = 'Restarting gateway…';
+    }
+    svcMsg('Restarting gateway…', '');
+    try {
+      const r = await voice.api('/api/gateway/restart', { method: 'POST', timeout: 35000 });
+      let js = {};
+      try { js = await r.json(); } catch (e) { js = {}; }
+      if (r.status === 401) {
+        svcMsg('Wrong key. Open voice setup and paste it again.', 'bad');
+        showSvcSetup(true);
+      } else if (r.status === 429) {
+        svcMsg(js.error || 'Restart is cooling down. Try again in a moment.', 'bad');
+      } else if (!r.ok || js.ok === false) {
+        svcMsg(js.error || js.message || 'Gateway restart failed.', 'bad');
+      } else {
+        svcMsg(js.message || 'Hermes gateway restarted and healthy.', 'ok');
+      }
+    } catch (err) {
+      if (err && err.name === 'AbortError') return;
+      if (err && err.code === 'timeout') svcMsg('The restart took too long. Check the PC.', 'bad');
+      else svcMsg('Could not reach the voice server.', 'bad');
+    } finally {
+      restarting = false;
+      resetRestartButton();
+      loadServices({ keepMessage: true });
+    }
+  }
+
+  if ($('svcRefresh')) $('svcRefresh').addEventListener('click', () => loadServices());
+  if ($('svcSetup')) $('svcSetup').addEventListener('click', () => {
+    const tab = document.querySelector('[data-pane="pane-call"]');
+    if (tab) tab.click();
+    if (window.WilsonVoice) WilsonVoice.openSetup('Add the phone key and server so Home can see the gateway.');
+  });
+  if ($('restartBtn')) $('restartBtn').addEventListener('click', () => {
+    if (restarting) return;
+    const voice = window.WilsonVoice;
+    if (!voice || !voice.ready()) {
+      const tab = document.querySelector('[data-pane="pane-call"]');
+      if (tab) tab.click();
+      if (voice) voice.openSetup('Add the phone key and server so Home can restart the gateway.');
+      return;
+    }
+    if (!restartArmed) {
+      restartArmed = true;
+      $('restartBtn').textContent = 'Tap again to restart';
+      $('restartBtn').classList.add('armed');
+      clearTimeout(restartArmTimer);
+      restartArmTimer = setTimeout(resetRestartButton, 5000);
+      return;
+    }
+    restartGateway();
+  });
+  setInterval(() => {
+    const home = $('pane-home');
+    if (home && home.classList.contains('active')) loadServices();
+  }, 20000);
 
   // ---------------------------------------------------------- PWA plumbing
   const isStandalone = window.matchMedia('(display-mode: standalone)').matches
@@ -902,6 +1244,7 @@
   const paneGuess = hashBody.split('&')[0].split('=')[0];
   switchPane(paneGuess && $(paneGuess) ? paneGuess : 'pane-home', true);
   refresh();
+  loadServices();
   setInterval(refresh, 5000);
   setInterval(() => markAgo(true), 1000);
 </script>

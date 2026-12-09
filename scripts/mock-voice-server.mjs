@@ -53,9 +53,10 @@ export function startMock() {
   const ogg = [makeOgg(523), makeOgg(659)];
   let bad = 0;
   let bot = 'vision';
+  let lastRestart = 0;
   const clips = new Map();
   const stats = {
-    talks: 0, audio404: 0, audio200: 0, pings: 0, options: 0,
+    talks: 0, audio404: 0, audio200: 0, pings: 0, options: 0, restarts: 0,
     lastContentType: '', lastHeard: '', lastMagic: '', lastText: '', lastRaw: ''
   };
 
@@ -90,6 +91,41 @@ export function startMock() {
 
     if (req.method === 'GET' && url.pathname === '/api/test/stats') {
       sendJson(req, res, 200, stats);
+      return;
+    }
+
+    if (req.method === 'GET' && url.pathname === '/api/services') {
+      if (!checkKey(req, res)) return;
+      sendJson(req, res, 200, {
+        ok: true,
+        ts: new Date().toISOString(),
+        services: {
+          gateway: { name: 'Hermes Gateway', port: 8642, ok: true, ms: 12 },
+          rotator: { name: 'Model Rotator', port: 8650, ok: true, ms: 8 },
+          tts: { name: 'Voice Helper', port: 18765, ok: true, ms: 15 },
+          voice: { name: 'Phone Voice', port: 18780, ok: true, ms: 1 }
+        }
+      });
+      return;
+    }
+
+    if (req.method === 'POST' && url.pathname === '/api/gateway/restart') {
+      if (!checkKey(req, res)) return;
+      if (Date.now() - lastRestart < 1500) {
+        // One-shot cooldown so a later restart in the same test process still works.
+        lastRestart = 0;
+        sendJson(req, res, 429, { ok: false, error: 'Gateway restart is cooling down. Try again in a moment.' });
+        return;
+      }
+      lastRestart = Date.now();
+      stats.restarts += 1;
+      sendJson(req, res, 200, {
+        ok: true,
+        restarted: true,
+        healthy: true,
+        elapsed_s: 4.2,
+        message: 'Hermes gateway restarted and healthy'
+      });
       return;
     }
 
