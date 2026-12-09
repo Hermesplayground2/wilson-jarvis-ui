@@ -317,7 +317,7 @@ async function browserTests(origin, mockUrl) {
     await page.waitForFunction(() => document.getElementById('pane-call').classList.contains('active'));
     const voiceNav = await page.$eval('[data-pane="pane-call"]', (el) => el.classList.contains('active'));
     assert(voiceNav, 'voice tab not selected');
-    await shot(page, 'voice_ready.png');
+    await shot(page, 'voice_restyle_ready.png');
 
     const orb = await page.$eval('#callOrb', (el) => {
       const r = el.getBoundingClientRect();
@@ -344,7 +344,7 @@ async function browserTests(origin, mockUrl) {
       && document.getElementById('callState').textContent === 'TAP TO START', { timeout: 10000 });
     const botName = await page.$eval('#callBot', (el) => el.textContent);
     assert(/jarvis/i.test(botName), botName);
-    await shot(page, 'voice_transcript.png');
+    await shot(page, 'voice_restyle_transcript.png');
 
     const mid = await (await fetch(mockUrl + '/api/test/stats')).json();
     assert(mid.lastRaw === '{"text":"switch to Jarvis"}', 'switch body ' + mid.lastRaw);
@@ -364,7 +364,7 @@ async function browserTests(origin, mockUrl) {
     await page.type('#callKey', TEST_KEY);
     await page.click('#callPingBtn');
     await page.waitForFunction(() => document.getElementById('callSheetStatus').textContent === 'Connected.');
-    await shot(page, 'voice_setup.png');
+    await shot(page, 'voice_restyle_setup.png');
 
     await page.evaluate(() => { document.getElementById('callUrl').value = 'http://127.0.0.1:1'; });
     await page.click('#callPingBtn');
@@ -376,6 +376,7 @@ async function browserTests(origin, mockUrl) {
     await page.click('#callOrb');
     await page.waitForFunction(() =>
       window.__micReady && document.getElementById('callState').textContent === 'LISTENING', { timeout: 8000 });
+    await shot(page, 'voice_restyle_listening.png');
     await page.evaluate(() => window.__micSet(0.28));
     await page.waitForFunction(() => document.getElementById('callState').textContent === 'HEARING YOU', { timeout: 4000 });
     await new Promise((r) => setTimeout(r, 450));
@@ -389,7 +390,7 @@ async function browserTests(origin, mockUrl) {
     assert(decodedAtBarge - decodedBeforeReply <= 1, 'barge-in let the reply finish: ' + decodedBeforeReply + ' -> ' + decodedAtBarge);
     const session = await page.evaluate(() => navigator.mediaSession && navigator.mediaSession.playbackState);
     assert(session === 'playing', 'media session ' + session);
-    await shot(page, 'voice_in_call.png');
+    await shot(page, 'voice_restyle_hearing.png');
     const endBox = await page.$eval('#endCallBtn', (el) => {
       const r = el.getBoundingClientRect();
       return { width: r.width, height: r.height };

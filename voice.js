@@ -758,6 +758,8 @@
     let sum = 0;
     for (let i = 0; i < frame.length; i++) sum += frame[i] * frame[i];
     const rms = Math.sqrt(sum / Math.max(1, frame.length)) || 0;
+    const orb = $('callOrb');
+    if (orb) orb.style.setProperty('--level', Math.min(1, rms * 8).toFixed(3));
     if (state === 'speaking') {
       watchBarge(frame, rms, ms);
       return;
