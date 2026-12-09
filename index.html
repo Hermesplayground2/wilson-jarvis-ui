@@ -1121,11 +1121,11 @@
       btn.disabled = true;
       btn.classList.remove('armed');
       btn.classList.add('busy');
-      btn.textContent = 'Restarting gateway…';
+      btn.textContent = 'Restarting gateway (takes ~30–45s)…';
     }
-    svcMsg('Restarting gateway…', '');
+    svcMsg('Restarting gateway (takes ~30–45s)…', '');
     try {
-      const r = await voice.api('/api/gateway/restart', { method: 'POST', timeout: 35000 });
+      const r = await voice.api('/api/gateway/restart', { method: 'POST', timeout: 90000 });
       let js = {};
       try { js = await r.json(); } catch (e) { js = {}; }
       if (r.status === 401) {
