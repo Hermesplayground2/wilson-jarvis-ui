@@ -112,14 +112,21 @@
     position: absolute; inset: 0;
     overflow-y: auto;
     padding: 12px;
+    background: var(--bg);
     opacity: 0;
+    visibility: hidden;
     pointer-events: none;
+    z-index: 0;
     transform: translateX(14px);
-    transition: opacity 0.22s ease, transform 0.22s cubic-bezier(0.22, 1, 0.36, 1);
+    transition: opacity 0.22s ease, transform 0.22s cubic-bezier(0.22, 1, 0.36, 1), visibility 0s linear 0.22s;
     -webkit-overflow-scrolling: touch;
     padding-bottom: 14px;
   }
-  .pane.active { opacity: 1; pointer-events: auto; transform: translateX(0); }
+  .pane.active {
+    opacity: 1; pointer-events: auto; transform: translateX(0);
+    visibility: visible; z-index: 1;
+    transition: opacity 0.22s ease, transform 0.22s cubic-bezier(0.22, 1, 0.36, 1), visibility 0s linear 0s;
+  }
   .pane.leaving { transform: translateX(-14px); }
   .pane h2 {
     font-size: 13px; text-transform: uppercase; letter-spacing: 2px;
@@ -212,10 +219,10 @@
   .cmd-btn:active { transform: scale(0.9); background: #0c1c29; }
   .nav { display: flex; justify-content: space-around; margin-top: 10px; }
   .nav-btn {
-    flex: 1; padding: 12px 4px; min-height: 48px; border: none; background: transparent;
-    color: var(--mid); font-size: 12px; text-transform: uppercase;
-    letter-spacing: 1.5px; font-weight: 600; border-radius: 8px;
-    position: relative; overflow: hidden;
+    flex: 1; padding: 10px 2px; min-height: 48px; border: none; background: transparent;
+    color: var(--mid); font-size: 11px; text-transform: uppercase;
+    letter-spacing: 0.2px; font-weight: 700; border-radius: 8px;
+    position: relative; overflow: hidden; white-space: nowrap;
     transition: color 0.2s ease, background 0.2s ease, transform 0.12s ease;
   }
   .nav-btn:active { transform: scale(0.94); }
@@ -308,7 +315,15 @@
     display: flex; align-items: center; gap: 10px;
     min-height: 44px; padding: 4px 0;
     border-top: 1px solid var(--line);
+    width: 100%; text-align: left; font-family: inherit;
   }
+  button.svc-row {
+    background: transparent; border: none; border-top: 1px solid var(--line);
+    color: inherit; cursor: pointer; min-height: 52px; appearance: none;
+  }
+  button.svc-row:first-child { border-top: none; }
+  button.svc-row:active { background: #0c1c29; }
+  button.svc-row:focus-visible { outline: 2px solid var(--accent); outline-offset: 2px; }
   .svc-row:first-child { border-top: none; }
   .svc-dot { width: 12px; height: 12px; border-radius: 50%; flex-shrink: 0; }
   .svc-dot.ok { background: var(--up); box-shadow: 0 0 10px rgba(90, 255, 122, 0.75); }
@@ -608,6 +623,161 @@
     color: var(--up);
   }
 
+  /* --------------------------------------------------------------- nextcloud */
+  .cloud-status {
+    background: var(--panel);
+    border: 1px solid var(--line);
+    border-radius: 12px;
+    padding: 12px;
+    margin-bottom: 8px;
+  }
+  .cloud-status-top { display: flex; align-items: center; justify-content: space-between; gap: 8px; }
+  .cloud-badge {
+    display: inline-flex; align-items: center; gap: 8px;
+    min-height: 36px; padding: 0 12px; border-radius: 999px;
+    font-size: 14px; font-weight: 800; letter-spacing: 0.6px; text-transform: uppercase;
+    color: var(--accent); background: #0c1c29;
+  }
+  .cloud-badge::before {
+    content: ''; width: 10px; height: 10px; border-radius: 50%; background: currentColor;
+    box-shadow: 0 0 8px currentColor;
+  }
+  .cloud-badge.ok { color: #021208; background: var(--up); }
+  .cloud-badge.bad { color: #1a0505; background: var(--down); }
+  .cloud-badge.warn { color: #1a1000; background: #ffb84d; }
+  .cloud-badge.wait { color: #021018; background: var(--accent); }
+  #cloudRefresh.busy { opacity: 0.85; }
+  .cloud-title { margin-top: 8px; font-size: 22px; font-weight: 800; color: #c8e6ff; line-height: 1.2; }
+  .cloud-meta { margin-top: 2px; font-size: 15px; font-weight: 700; color: var(--accent); min-height: 1.2em; }
+  .cloud-storage {
+    margin-top: 4px; font-size: 18px; font-weight: 800; color: #c8e6ff;
+    font-variant-numeric: tabular-nums; line-height: 1.3;
+  }
+  .cloud-activity {
+    min-height: 1.25em; margin: 6px 0 8px;
+    font-size: 16px; font-weight: 700; color: #c8e6ff;
+  }
+  .cloud-activity.ok { color: var(--up); }
+  .cloud-activity.bad { color: var(--down); }
+  .cloud-nav { display: flex; gap: 8px; align-items: stretch; margin-bottom: 8px; }
+  #cloudUp { min-width: 72px; min-height: 48px; padding: 0 12px; }
+  #cloudUp:disabled { opacity: 0.4; }
+  .cloud-crumbs {
+    flex: 1; display: flex; align-items: center; gap: 2px;
+    overflow-x: auto; min-height: 48px; min-width: 0;
+    background: var(--panel); border: 1px solid var(--line); border-radius: 10px;
+    padding: 4px;
+    -webkit-overflow-scrolling: touch;
+  }
+  .cloud-crumb, .cloud-sep {
+    font-family: inherit; font-size: 16px; font-weight: 800; color: #c8e6ff;
+    background: transparent; border: none; border-radius: 8px;
+    min-height: 40px; padding: 0 8px; white-space: nowrap;
+  }
+  .cloud-sep { color: var(--accent); padding: 0 2px; }
+  .cloud-crumb.here { color: #021018; background: var(--accent); }
+  .cloud-actions { display: flex; gap: 8px; margin: 8px 0; }
+  .cloud-actions .hud-btn { flex: 1; min-height: 52px; padding: 0 10px; }
+  #cloudUpload {
+    background: var(--accent); color: #021018; border-color: var(--accent); font-weight: 800;
+  }
+  .cloud-mkdir {
+    display: flex; gap: 8px; margin-bottom: 8px;
+  }
+  .cloud-mkdir.hidden { display: none; }
+  .cloud-mkdir input {
+    flex: 1; min-width: 0; min-height: 52px; padding: 12px;
+    background: var(--panel); border: 1px solid var(--line); border-radius: 10px;
+    color: #c8e6ff; font-size: 16px; font-weight: 700; font-family: inherit;
+  }
+  .cloud-mkdir input:focus { border-color: var(--accent); outline: none; }
+  .cloud-mkdir .hud-btn { min-height: 52px; }
+  .cloud-drop-hint {
+    display: none; margin: 0 0 8px; font-size: 14px; font-weight: 700; color: #c8e6ff;
+  }
+  .cloud-footnote {
+    margin: 8px 0 4px; font-size: 14px; font-weight: 700; color: #c8e6ff; line-height: 1.35;
+  }
+  #pane-cloud.dragover { box-shadow: inset 0 0 0 2px var(--accent); }
+  .cloud-row {
+    display: flex; align-items: stretch; gap: 6px;
+    background: var(--panel); border-left: 2px solid var(--line);
+    border-radius: 0 10px 10px 0; margin-bottom: 6px; min-height: 64px;
+  }
+  .cloud-row.busy { border-left-color: var(--accent); background: #0c1c29; }
+  .cloud-open {
+    flex: 1; min-width: 0; display: flex; align-items: center; gap: 10px;
+    min-height: 64px; padding: 8px 8px 8px 10px;
+    background: transparent; border: none; color: inherit; text-align: left;
+    font-family: inherit; touch-action: manipulation;
+  }
+  .cloud-ico {
+    width: 36px; height: 36px; flex-shrink: 0; color: var(--accent);
+    display: flex; align-items: center; justify-content: center;
+  }
+  .cloud-ico svg { width: 28px; height: 28px; }
+  .cloud-ico.folder { color: var(--accent); }
+  .cloud-ico.image { color: var(--up); }
+  .cloud-ico.pdf { color: #ffb84d; }
+  .cloud-ico.audio, .cloud-ico.text, .cloud-ico.file { color: #c8e6ff; }
+  .cloud-main { display: flex; flex-direction: column; min-width: 0; }
+  .cloud-name {
+    font-size: 16px; font-weight: 800; color: #c8e6ff; line-height: 1.25;
+    overflow-wrap: anywhere;
+  }
+  .cloud-sub {
+    margin-top: 2px; font-size: 13px; font-weight: 700; color: var(--accent);
+    font-variant-numeric: tabular-nums;
+  }
+  .cloud-side { display: flex; flex-shrink: 0; align-items: center; gap: 6px; padding-right: 8px; }
+  .cloud-dl, .cloud-view {
+    min-width: 64px; min-height: 48px; padding: 0 10px;
+    border-radius: 10px; border: 1px solid var(--line); background: #020a12;
+    color: var(--accent); font-family: inherit; font-size: 14px; font-weight: 800;
+    touch-action: manipulation;
+  }
+  .cloud-dl { min-width: 104px; background: var(--accent); color: #021018; border-color: var(--accent); }
+  .cloud-job {
+    display: flex; flex-wrap: wrap; align-items: baseline; gap: 4px 10px;
+    background: #0c1c29; border-radius: 10px; padding: 10px 12px; margin-bottom: 6px;
+    font-size: 15px; font-weight: 700; color: #c8e6ff;
+  }
+  .cloud-job.ok { color: var(--up); }
+  .cloud-job.bad { color: var(--down); }
+  .cloud-job.skip { color: #ffb84d; }
+  .cloud-job-label { flex: 1; min-width: 0; overflow-wrap: anywhere; color: #c8e6ff; }
+  .cloud-job-detail { font-weight: 800; }
+  .cloud-job-bar { flex: 1 0 100%; margin-top: 6px; }
+  .bar > i.indeterminate {
+    width: 35%;
+    animation: cloudSlide 1.1s ease-in-out infinite;
+  }
+  @keyframes cloudSlide {
+    0% { transform: translateX(-120%); }
+    100% { transform: translateX(320%); }
+  }
+  .cloud-preview-body img {
+    display: block; max-width: 100%; max-height: 60vh; margin: 0 auto; border-radius: 8px;
+  }
+  .cloud-preview-body iframe {
+    width: 100%; height: 60vh; border: 0; background: #fff; border-radius: 8px;
+  }
+  .cloud-preview-body pre {
+    white-space: pre-wrap; word-break: break-word; margin: 0;
+    font-size: 16px; font-weight: 600; line-height: 1.4; color: #c8e6ff;
+    max-height: 55vh; overflow: auto;
+  }
+  .cloud-preview-note { font-size: 16px; font-weight: 700; color: #c8e6ff; }
+  #cloudConfirmYes { background: #ffb84d; color: #1a1000; border-color: #ffb84d; }
+  #pane-cloud button:focus-visible, #pane-cloud input:focus-visible,
+  #cloudPreview button:focus-visible, #cloudConfirm button:focus-visible {
+    outline: 2px solid var(--accent); outline-offset: 2px;
+  }
+  @media (min-width: 520px) {
+    .nav-btn { font-size: 12px; letter-spacing: 0.8px; padding: 12px 4px; }
+    .cloud-drop-hint { display: block; }
+  }
+
   @media (prefers-reduced-motion: reduce) {
     *, *::before, *::after {
       animation-duration: 0.01ms !important;
@@ -668,6 +838,42 @@
       <input id="logFilter" class="hud-search" type="text" placeholder="Filter log" autocomplete="off" enterkeyhint="search">
       <div id="chatFeed"><div class="skel"></div><div class="skel"></div></div>
     </div>
+    <div class="pane" id="pane-cloud">
+      <section class="cloud-status" aria-label="Nextcloud status">
+        <div class="cloud-status-top">
+          <span id="cloudBadge" class="cloud-badge wait">…</span>
+          <button type="button" class="hud-btn" id="cloudRefresh">Refresh</button>
+        </div>
+        <div id="cloudTitle" class="cloud-title">Nextcloud</div>
+        <div id="cloudMeta" class="cloud-meta"></div>
+        <div id="cloudStorage" class="cloud-storage"></div>
+        <div class="bar hidden" id="cloudBarWrap"><i id="cloudBar"></i></div>
+      </section>
+      <div id="cloudActivity" class="cloud-activity" role="status"></div>
+      <div id="cloudGate" class="empty hidden"></div>
+      <button type="button" class="hud-btn block hidden" id="cloudSetup">Open setup</button>
+      <div id="cloudJobs" aria-live="polite"></div>
+      <div id="cloudBrowser" class="hidden">
+        <div class="cloud-nav">
+          <button type="button" class="hud-btn" id="cloudUp">Up</button>
+          <div id="cloudCrumbs" class="cloud-crumbs" aria-label="Folder path"></div>
+        </div>
+        <input id="cloudFilter" class="hud-search" type="search" placeholder="Filter this folder" autocomplete="off" enterkeyhint="search">
+        <div class="cloud-actions">
+          <button type="button" class="hud-btn" id="cloudUpload">Upload</button>
+          <button type="button" class="hud-btn" id="cloudMkdirBtn">New folder</button>
+        </div>
+        <input id="cloudFile" type="file" multiple hidden>
+        <p class="cloud-drop-hint">Or drop files here. They upload into this folder.</p>
+        <form id="cloudMkdir" class="cloud-mkdir hidden">
+          <input id="cloudMkdirName" type="text" maxlength="200" placeholder="Folder name" autocomplete="off" enterkeyhint="done">
+          <button type="submit" class="hud-btn" id="cloudMkdirSave">Create</button>
+          <button type="button" class="hud-btn" id="cloudMkdirCancel">Cancel</button>
+        </form>
+        <div id="cloudList" aria-live="polite"></div>
+        <p class="cloud-footnote">50 MB max. Files cannot be deleted from the phone.</p>
+      </div>
+    </div>
     <div class="pane" id="pane-call">
       <div id="callBanner" class="call-banner" role="alert"></div>
       <div class="call-top">
@@ -695,6 +901,7 @@
       <button class="nav-btn active" data-pane="pane-home">Home</button>
       <button class="nav-btn" data-pane="pane-memory">Memory</button>
       <button class="nav-btn" data-pane="pane-command">Log</button>
+      <button class="nav-btn" data-pane="pane-cloud">Cloud</button>
       <button class="nav-btn" data-pane="pane-call">📞 Voice</button>
     </div>
     <div class="ago" id="ago">connecting…</div>
@@ -722,7 +929,30 @@
   </div>
 </div>
 
+<div id="cloudConfirm" class="call-sheet" role="dialog" aria-modal="true" aria-hidden="true" aria-labelledby="cloudConfirmTitle">
+  <div class="call-sheet-card">
+    <h3 id="cloudConfirmTitle">Replace file?</h3>
+    <p id="cloudConfirmBody" class="call-sheet-help"></p>
+    <div class="call-sheet-actions">
+      <button type="button" id="cloudConfirmYes">Overwrite</button>
+      <button type="button" id="cloudConfirmNo">Keep existing</button>
+    </div>
+  </div>
+</div>
+
+<div id="cloudPreview" class="call-sheet" role="dialog" aria-modal="true" aria-hidden="true" aria-labelledby="cloudPreviewTitle">
+  <div class="call-sheet-card">
+    <h3 id="cloudPreviewTitle">File</h3>
+    <div id="cloudPreviewBody" class="cloud-preview-body"></div>
+    <div class="call-sheet-actions" style="margin-top:12px">
+      <button type="button" id="cloudPreviewSave">Download</button>
+      <button type="button" id="cloudPreviewClose">Close</button>
+    </div>
+  </div>
+</div>
+
 <script src="voice.js"></script>
+<script src="cloud.js"></script>
 <script>
   const $ = (id) => document.getElementById(id);
   const reduceMotion = window.matchMedia('(prefers-reduced-motion: reduce)').matches;
@@ -957,6 +1187,7 @@
     if (!setupStillThere && hash !== '#' + id) history.replaceState(null, '', '#' + id);
     if (!silent) buzz(8);
     if (id === 'pane-home') loadServices({ keepMessage: true });
+    if (id === 'pane-cloud' && window.WilsonCloud) WilsonCloud.activate();
   }
 
   document.querySelectorAll('.nav-btn').forEach(btn => {
@@ -994,10 +1225,14 @@
 
   if ($('memFilter')) $('memFilter').addEventListener('input', paintMemory);
   if ($('logFilter')) $('logFilter').addEventListener('input', paintChat);
-  if ($('hudRefresh')) $('hudRefresh').addEventListener('click', () => { refresh(); loadServices(); });
+  if ($('hudRefresh')) $('hudRefresh').addEventListener('click', () => {
+    refresh();
+    loadServices();
+    if (window.WilsonCloud) WilsonCloud.refresh();
+  });
 
   // ---------------------------------------------------- live services + restart
-  const SVC_ORDER = ['gateway', 'rotator', 'tts', 'voice'];
+  const SVC_ORDER = ['gateway', 'rotator', 'tts', 'voice', 'cloud'];
   let restarting = false;
   let restartArmed = false;
   let restartArmTimer = null;
@@ -1048,8 +1283,14 @@
     }
     keys.forEach((key) => {
       const svc = services[key] || {};
-      const row = document.createElement('div');
+      const openCloud = key === 'cloud';
+      const row = document.createElement(openCloud ? 'button' : 'div');
       row.className = 'svc-row';
+      row.dataset.service = key;
+      if (openCloud) {
+        row.type = 'button';
+        row.setAttribute('aria-label', 'Open ' + (svc.name || 'Nextcloud'));
+      }
       const dot = document.createElement('span');
       dot.className = 'svc-dot ' + (svc.ok ? 'ok' : 'bad');
       const name = document.createElement('div');
@@ -1059,10 +1300,13 @@
       meta.className = 'svc-meta';
       const port = svc.port != null ? ':' + svc.port : '';
       const ms = svc.ms != null ? svc.ms + ' ms' : '';
-      meta.textContent = [port, ms].filter(Boolean).join(' · ');
+      const bits = [port, ms].filter(Boolean);
+      if (openCloud) bits.push('Open');
+      meta.textContent = bits.join(' · ');
       row.appendChild(dot);
       row.appendChild(name);
       row.appendChild(meta);
+      if (openCloud) row.addEventListener('click', () => switchPane('pane-cloud'));
       list.appendChild(row);
     });
   }
@@ -1240,8 +1484,18 @@
     if (document.visibilityState === 'visible') refresh();
   });
 
-  const hashBody = (location.hash || '').replace(/^#/, '');
-  const paneGuess = hashBody.split('&')[0].split('=')[0];
+  function paneFromHash() {
+    const hashBody = (location.hash || '').replace(/^#/, '');
+    if (/(^|&)(k|u|t)=/.test(hashBody)) return '';
+    return hashBody.split('&')[0].split('=')[0];
+  }
+  // A warm app (home-screen shortcut, or a hash-only navigation) must still
+  // open the named pane. Setup fragments stay with voice.js.
+  window.addEventListener('hashchange', () => {
+    const id = paneFromHash();
+    if (id && $(id)) switchPane(id, true);
+  });
+  const paneGuess = paneFromHash();
   switchPane(paneGuess && $(paneGuess) ? paneGuess : 'pane-home', true);
   refresh();
   loadServices();

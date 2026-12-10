@@ -175,15 +175,16 @@ async function apiTests(base) {
 }
 
 function scanSources() {
-  const files = ['voice.js', 'index.html', 'sw.js', 'README.md', 'manifest.json'];
+  const files = ['voice.js', 'cloud.js', 'index.html', 'sw.js', 'README.md', 'manifest.json'];
   for (const name of files) {
     const text = fs.readFileSync(path.join(ROOT, name), 'utf8');
     assert(!text.includes(TEST_KEY), name + ' contains the test key');
     assert(!/trycloudflare\.com\/[a-z0-9-]{8,}/i.test(text), name + ' contains a tunnel host');
   }
   const sw = fs.readFileSync(path.join(ROOT, 'sw.js'), 'utf8');
-  assert(sw.includes('wilson-jarvis-v6'), 'cache version');
+  assert(sw.includes('wilson-jarvis-v7'), 'cache version');
   assert(sw.includes('./voice.js'), 'voice.js precached');
+  assert(sw.includes('./cloud.js'), 'cloud.js precached');
   assert(sw.includes('ntfy.sh'), 'ntfy bypass');
   assert(sw.includes('/api/'), 'api bypass');
   const readme = fs.readFileSync(path.join(ROOT, 'README.md'), 'utf8');
@@ -480,9 +481,10 @@ async function browserTests(origin, mockUrl) {
       }
       return { names, urls };
     });
-    assert(cacheReport.names.includes('wilson-jarvis-v6'), JSON.stringify(cacheReport.names));
+    assert(cacheReport.names.includes('wilson-jarvis-v7'), JSON.stringify(cacheReport.names));
     assert(!cacheReport.urls.some((u) => u.includes('ntfy.sh') || u.includes('/api/')), JSON.stringify(cacheReport.urls));
     assert(cacheReport.urls.some((u) => u.includes('voice.js')), 'voice.js not cached');
+    assert(cacheReport.urls.some((u) => u.includes('cloud.js')), 'cloud.js not cached');
 
     const deniedCtx = await browser.createBrowserContext();
     const micDenied = await deniedCtx.newPage();

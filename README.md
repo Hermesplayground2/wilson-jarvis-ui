@@ -18,5 +18,9 @@ https://hermesplayground2.github.io/wilson-jarvis-ui/index.html#pane-call&k=YOUR
 
 The same three fields are under Voice → Setup, with Test connection. When a request to the saved URL fails, the page reads `https://ntfy.sh/<topic>/json?poll=1&since=24h`, takes the last message that is an https URL, and retries once.
 
-GitHub Pages serves the default branch. Merging there publishes the page. Reopen the home-screen icon once so the new service worker (`wilson-jarvis-v6`) replaces the old cache.
+## Cloud
+
+The Cloud tab is the Nextcloud library on the home PC. It uses the same phone key and server URL as Voice. Status, folders, uploads, and new folders go through `/api/cloud/*`. A download is fetched in the page and saved as a file, because `X-Jarvis-Key` cannot be sent from a plain link. Uploads land in the open folder (50 MB max). If that name is already there, the phone asks before replacing it. There is no delete control.
+
+GitHub Pages serves the default branch. Merging there publishes the page. Reopen the home-screen icon once so the new service worker (`wilson-jarvis-v7`) replaces the old cache.
 

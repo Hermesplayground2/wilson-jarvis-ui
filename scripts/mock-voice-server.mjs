@@ -103,7 +103,8 @@ export function startMock() {
           gateway: { name: 'Hermes Gateway', port: 8642, ok: true, ms: 12 },
           rotator: { name: 'Model Rotator', port: 8650, ok: true, ms: 8 },
           tts: { name: 'Voice Helper', port: 18765, ok: true, ms: 15 },
-          voice: { name: 'Phone Voice', port: 18780, ok: true, ms: 1 }
+          voice: { name: 'Phone Voice', port: 18780, ok: true, ms: 1 },
+          cloud: { name: 'Nextcloud', port: 8280, ok: true, ms: 4 }
         }
       });
       return;
