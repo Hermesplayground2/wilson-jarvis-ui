@@ -28,7 +28,7 @@ import urllib.request
 from datetime import datetime, timezone
 from pathlib import Path
 
-REPO = Path(os.environ.get("JARVIS_UI_REPO", "D:/Hermes/projects/website/jarvis-ui"))
+REPO = Path(os.environ.get("JARVIS_UI_REPO", "D:/Hermes/wilson-jarvis-ui"))
 DATA = REPO / "data"
 NOTES = Path("D:/Hermes/memory/persistent-notes")
 
@@ -247,7 +247,7 @@ def main() -> int:
         # with "fetch first" (the recurring divergence failure): discard any
         # stale local-only churn, then re-apply this run's refreshed data.
         git("fetch", "origin", "master")
-        git("reset", "--soft", "origin/master")
+        git("reset", "origin/master")  # mixed: index follows origin so stale files are never committed
         git("add", "data")
         diff = git("diff", "--cached", "--quiet")
         if diff.returncode == 0:
