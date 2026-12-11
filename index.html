@@ -66,13 +66,20 @@
     100% { transform: translateX(320%); }
   }
   .brand {
-    font-size: 16px; font-weight: 700; letter-spacing: 3px;
+    font-size: 15px; font-weight: 700; letter-spacing: 1.5px;
     text-transform: uppercase; color: var(--accent);
     text-shadow: 0 0 18px rgba(123, 226, 255, 0.35);
     white-space: nowrap;
   }
   .top-right { display: flex; align-items: center; gap: 10px; }
-  .status { font-size: 11px; color: var(--mid); display: flex; align-items: center; gap: 6px; white-space: nowrap; }
+  .status { font-size: 13px; color: #c8e6ff; font-weight: 700; display: flex; align-items: center; gap: 6px; white-space: nowrap; }
+  .hud-icon {
+    width: 36px; height: 36px; border-radius: 10px; flex-shrink: 0;
+    border: 1px solid var(--line); background: var(--panel); color: var(--accent);
+    font-size: 22px; font-weight: 700; line-height: 1;
+    display: flex; align-items: center; justify-content: center;
+  }
+  .hud-icon:active { background: #0c1c29; }
   .dot {
     width: 7px; height: 7px; border-radius: 50%;
     background: var(--up);
@@ -105,19 +112,28 @@
     position: absolute; inset: 0;
     overflow-y: auto;
     padding: 12px;
+    background: var(--bg);
     opacity: 0;
+    visibility: hidden;
     pointer-events: none;
+    z-index: 0;
     transform: translateX(14px);
-    transition: opacity 0.22s ease, transform 0.22s cubic-bezier(0.22, 1, 0.36, 1);
+    transition: opacity 0.22s ease, transform 0.22s cubic-bezier(0.22, 1, 0.36, 1), visibility 0s linear 0.22s;
     -webkit-overflow-scrolling: touch;
     padding-bottom: 14px;
   }
-  .pane.active { opacity: 1; pointer-events: auto; transform: translateX(0); }
+  .pane.active {
+    opacity: 1; pointer-events: auto; transform: translateX(0);
+    visibility: visible; z-index: 1;
+    transition: opacity 0.22s ease, transform 0.22s cubic-bezier(0.22, 1, 0.36, 1), visibility 0s linear 0s;
+  }
   .pane.leaving { transform: translateX(-14px); }
   .pane h2 {
-    font-size: 11px; text-transform: uppercase; letter-spacing: 2.5px;
-    color: var(--dim); margin-bottom: 9px;
+    font-size: 13px; text-transform: uppercase; letter-spacing: 2px;
+    color: var(--accent); margin-bottom: 9px; font-weight: 700;
   }
+  .pane-head { display: flex; align-items: center; justify-content: space-between; gap: 8px; margin-bottom: 8px; }
+  .pane-head h2 { margin-bottom: 0; }
 
   /* --------------------------------------------------------- entrance anim */
   @keyframes riseIn {
@@ -133,13 +149,13 @@
   .card {
     background: var(--panel);
     border-left: 2px solid var(--line);
-    padding: 12px; margin-bottom: 8px;
-    border-radius: 0 8px 8px 0;
+    padding: 14px; margin-bottom: 8px;
+    border-radius: 0 10px 10px 0;
     transition: border-color 0.25s ease, background 0.25s ease;
   }
   .card.active { border-color: var(--accent); background: #0c1c29; }
-  .card .meta { font-size: 11px; color: var(--dim); margin-bottom: 4px; }
-  .card .body { font-size: 14px; line-height: 1.45; }
+  .card .meta { font-size: 12px; color: var(--accent); font-weight: 700; letter-spacing: 0.6px; text-transform: uppercase; margin-bottom: 4px; }
+  .card .body { font-size: 16px; font-weight: 600; line-height: 1.4; color: #c8e6ff; }
 
   /* -------------------------------------------------------------- skeleton */
   .skel {
@@ -158,7 +174,7 @@
     display: flex; justify-content: space-between; align-items: center;
     background: var(--panel);
     border-left: 2px solid var(--line);
-    padding: 10px 12px; margin-bottom: 6px;
+    padding: 14px 12px; margin-bottom: 6px; min-height: 56px;
     border-radius: 0 8px 8px 0;
     transition: background 0.5s ease, border-color 0.5s ease;
   }
@@ -172,9 +188,9 @@
     0% { background: rgba(255, 90, 90, 0.22); border-color: var(--down); }
     100% { background: var(--panel); border-color: var(--line); }
   }
-  .watch-symbol { font-weight: 600; font-size: 14px; letter-spacing: 0.5px; }
-  .watch-price { font-size: 16px; font-weight: 700; font-variant-numeric: tabular-nums; }
-  .watch-change { font-size: 12px; margin-top: 2px; }
+  .watch-symbol { font-weight: 700; font-size: 16px; letter-spacing: 0.4px; color: #c8e6ff; }
+  .watch-price { font-size: 18px; font-weight: 700; font-variant-numeric: tabular-nums; }
+  .watch-change { font-size: 14px; font-weight: 700; margin-top: 2px; }
   .up { color: var(--up); }
   .down { color: var(--down); }
 
@@ -189,13 +205,13 @@
   .cmd-row { display: flex; gap: 8px; }
   .cmd-input {
     flex: 1; background: var(--panel); border: 1px solid var(--line);
-    border-radius: 10px; padding: 12px 14px; color: #c8e6ff; font-size: 15px;
+    border-radius: 10px; padding: 14px; color: #c8e6ff; font-size: 16px; min-height: 52px;
     outline: none; transition: border-color 0.2s ease, box-shadow 0.2s ease;
   }
   .cmd-input:focus { border-color: var(--accent); box-shadow: 0 0 0 2px rgba(123, 226, 255, 0.12); }
-  .cmd-input::placeholder { color: #3c5a6e; }
+  .cmd-input::placeholder { color: var(--mid); }
   .cmd-btn {
-    width: 44px; height: 44px; border-radius: 10px;
+    width: 52px; height: 52px; border-radius: 10px; flex-shrink: 0;
     border: 1px solid var(--line); background: var(--panel); color: var(--accent);
     font-size: 18px; display: flex; align-items: center; justify-content: center;
     transition: transform 0.12s ease, background 0.2s ease;
@@ -203,10 +219,10 @@
   .cmd-btn:active { transform: scale(0.9); background: #0c1c29; }
   .nav { display: flex; justify-content: space-around; margin-top: 10px; }
   .nav-btn {
-    flex: 1; padding: 10px; border: none; background: transparent;
-    color: var(--dim); font-size: 11px; text-transform: uppercase;
-    letter-spacing: 1.5px; font-weight: 600; border-radius: 8px;
-    position: relative; overflow: hidden;
+    flex: 1; padding: 10px 2px; min-height: 48px; border: none; background: transparent;
+    color: var(--mid); font-size: 11px; text-transform: uppercase;
+    letter-spacing: 0.2px; font-weight: 700; border-radius: 8px;
+    position: relative; overflow: hidden; white-space: nowrap;
     transition: color 0.2s ease, background 0.2s ease, transform 0.12s ease;
   }
   .nav-btn:active { transform: scale(0.94); }
@@ -220,7 +236,7 @@
     to { transform: scale(3.2); opacity: 0; }
   }
   .ago {
-    text-align: center; font-size: 10px; color: #2f5a72;
+    text-align: center; font-size: 12px; color: var(--mid); font-weight: 700;
     margin-top: 8px; letter-spacing: 1px; text-transform: uppercase;
   }
   .ago.spin::before {
@@ -236,14 +252,14 @@
     border-radius: 10px; padding: 10px;
     position: relative; overflow: hidden;
   }
-  .tile h4 { font-size: 10px; text-transform: uppercase; letter-spacing: 2px; color: var(--dim); margin-bottom: 5px; }
+  .tile h4 { font-size: 12px; text-transform: uppercase; letter-spacing: 1.4px; color: var(--mid); margin-bottom: 5px; font-weight: 700; }
   .tile .value {
-    font-size: 19px; color: var(--accent); font-weight: 700;
+    font-size: 22px; color: var(--accent); font-weight: 700;
     font-variant-numeric: tabular-nums;
     line-height: 1.15;
     overflow-wrap: anywhere;
   }
-  .tile .sub { font-size: 11px; color: var(--mid); margin-top: 3px; overflow-wrap: anywhere; }
+  .tile .sub { font-size: 13px; color: #c8e6ff; margin-top: 3px; overflow-wrap: anywhere; }
   .bar { height: 3px; background: var(--line); border-radius: 2px; margin-top: 8px; overflow: hidden; }
   .bar > i {
     display: block; height: 100%; width: 0%;
@@ -271,6 +287,496 @@
     background-size: 100% 4px; z-index: 50;
   }
   .hidden { display: none; }
+  .hud-search {
+    width: 100%; margin: 0 0 10px; min-height: 48px; padding: 12px 14px;
+    background: var(--panel); border: 1px solid var(--line); border-radius: 10px;
+    color: #c8e6ff; font-size: 16px; font-weight: 600;
+  }
+  .hud-search:focus { border-color: var(--accent); outline: none; box-shadow: 0 0 0 2px rgba(123, 226, 255, 0.12); }
+  .hud-search::placeholder { color: var(--mid); }
+  .empty {
+    color: #c8e6ff; background: var(--panel); border-left: 2px solid var(--dim);
+    padding: 14px; border-radius: 0 10px 10px 0; font-size: 16px; font-weight: 600; margin-bottom: 8px;
+  }
+  .svc-card {
+    background: var(--panel); border: 1px solid var(--line); border-radius: 12px;
+    padding: 12px; margin-bottom: 12px;
+  }
+  .svc-head { display: flex; align-items: center; justify-content: space-between; gap: 8px; margin-bottom: 8px; }
+  .svc-head h2 { margin: 0; }
+  .hud-btn {
+    min-height: 44px; padding: 0 14px; border-radius: 10px;
+    background: #020a12; color: var(--accent); border: 1px solid var(--line);
+    font-size: 15px; font-weight: 700; font-family: inherit;
+  }
+  .hud-btn.block { display: block; width: 100%; min-height: 52px; margin-top: 8px; }
+  .hud-btn.block.hidden, #restartBtn.hidden { display: none; }
+  .svc-row {
+    display: flex; align-items: center; gap: 10px;
+    min-height: 44px; padding: 4px 0;
+    border-top: 1px solid var(--line);
+    width: 100%; text-align: left; font-family: inherit;
+  }
+  button.svc-row {
+    background: transparent; border: none; border-top: 1px solid var(--line);
+    color: inherit; cursor: pointer; min-height: 52px; appearance: none;
+  }
+  button.svc-row:first-child { border-top: none; }
+  button.svc-row:active { background: #0c1c29; }
+  button.svc-row:focus-visible { outline: 2px solid var(--accent); outline-offset: 2px; }
+  .svc-row:first-child { border-top: none; }
+  .svc-dot { width: 12px; height: 12px; border-radius: 50%; flex-shrink: 0; }
+  .svc-dot.ok { background: var(--up); box-shadow: 0 0 10px rgba(90, 255, 122, 0.75); }
+  .svc-dot.bad { background: var(--down); box-shadow: 0 0 10px rgba(255, 90, 90, 0.75); }
+  .svc-name { flex: 1; font-size: 16px; font-weight: 700; color: #c8e6ff; }
+  .svc-meta { font-size: 14px; font-weight: 700; color: var(--accent); font-variant-numeric: tabular-nums; }
+  #restartBtn {
+    width: 100%; min-height: 56px; margin-top: 4px;
+    background: var(--down); color: #020408; border: none; border-radius: 10px;
+    font-size: 18px; font-weight: 800; letter-spacing: 0.4px; font-family: inherit;
+  }
+  #restartBtn.armed { background: #ffb84d; }
+  #restartBtn.busy { opacity: 0.9; }
+  #restartBtn.busy::before {
+    content: '';
+    display: inline-block; width: 14px; height: 14px; margin-right: 8px;
+    border: 2px solid #020408; border-top-color: transparent; border-radius: 50%;
+    vertical-align: -2px; animation: spin 0.8s linear infinite;
+  }
+  #svcMsg { min-height: 1.2em; margin-top: 8px; font-size: 16px; font-weight: 700; color: #c8e6ff; }
+  #svcMsg.ok { color: var(--up); }
+  #svcMsg.bad { color: var(--down); }
+
+  /* --------------------------------------------------------------- voice call
+     High contrast on purpose: the phone screen is cracked and dim, and the
+     call has to be readable at a glance from a car mount. */
+  #pane-call {
+    display: flex;
+    flex-direction: column;
+    overflow: hidden;
+    background: var(--bg);
+    color: #c8e6ff;
+    padding: 8px 10px 10px;
+  }
+  .call-banner {
+    background: #0c1c29;
+    color: #c8e6ff;
+    border: 1px solid var(--line);
+    border-left: 3px solid var(--down);
+    font-size: 18px;
+    font-weight: 700;
+    line-height: 1.35;
+    padding: 12px 14px;
+    border-radius: 0 10px 10px 0;
+    margin-bottom: 8px;
+  }
+  .call-banner:empty { display: none; }
+  .call-top {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    gap: 10px;
+  }
+  .call-bot {
+    font-size: 26px;
+    font-weight: 700;
+    letter-spacing: 0.5px;
+    color: var(--accent);
+    line-height: 1.1;
+    text-shadow: 0 0 18px rgba(123, 226, 255, 0.35);
+  }
+  .call-setup, .call-bots button, .call-end, .call-sheet button {
+    font-family: inherit;
+    font-weight: 700;
+    border-radius: 10px;
+    touch-action: manipulation;
+  }
+  .call-setup {
+    min-height: 52px;
+    padding: 0 16px;
+    background: var(--panel);
+    color: var(--accent);
+    border: 1px solid var(--line);
+    font-size: 15px;
+    letter-spacing: 1.2px;
+    text-transform: uppercase;
+  }
+  .call-orb {
+    --level: 0;
+    width: min(196px, 52vw);
+    height: min(196px, 52vw);
+    margin: 12px auto 4px;
+    border-radius: 50%;
+    border: 2px solid var(--accent);
+    font-family: inherit;
+    font-size: 22px;
+    font-weight: 700;
+    letter-spacing: 1px;
+    text-transform: uppercase;
+    color: var(--accent);
+    background: radial-gradient(circle at 35% 30%, rgba(123, 226, 255, 0.34), var(--panel) 62%);
+    box-shadow:
+      0 0 0 calc(var(--level) * 14px) rgba(123, 226, 255, 0.16),
+      0 0 32px rgba(123, 226, 255, 0.28);
+    touch-action: manipulation;
+  }
+  .call-orb.listening, .call-orb.hearing {
+    border-color: var(--up);
+    color: var(--up);
+    background: radial-gradient(circle at 35% 30%, rgba(90, 255, 122, 0.42), var(--panel) 64%);
+    box-shadow:
+      0 0 0 calc(6px + var(--level) * 18px) rgba(90, 255, 122, 0.2),
+      0 0 40px rgba(90, 255, 122, 0.45);
+  }
+  .call-orb.thinking, .call-orb.reconnecting {
+    border-color: #ffb84d;
+    color: #ffb84d;
+    background: radial-gradient(circle at 35% 30%, rgba(255, 184, 77, 0.38), var(--panel) 64%);
+    box-shadow: 0 0 36px rgba(255, 184, 77, 0.32);
+  }
+  .call-orb.speaking {
+    border-color: var(--accent);
+    color: var(--accent);
+    background: radial-gradient(circle at 35% 30%, rgba(123, 226, 255, 0.5), var(--panel) 58%);
+    box-shadow:
+      0 0 0 calc(8px + var(--level) * 12px) rgba(123, 226, 255, 0.22),
+      0 0 46px rgba(123, 226, 255, 0.5);
+  }
+  .call-state {
+    text-align: center;
+    font-size: 26px;
+    font-weight: 800;
+    letter-spacing: 2px;
+    color: var(--accent);
+    background: transparent;
+    padding: 2px 8px 8px;
+    text-shadow: 0 0 16px rgba(123, 226, 255, 0.28);
+  }
+  .call-state.listening, .call-state.hearing {
+    color: var(--up);
+    text-shadow: 0 0 16px rgba(90, 255, 122, 0.35);
+  }
+  .call-state.thinking, .call-state.reconnecting {
+    color: #ffb84d;
+    text-shadow: 0 0 16px rgba(255, 184, 77, 0.35);
+  }
+  .call-state.speaking { color: var(--accent); }
+  .call-bots { display: flex; gap: 8px; }
+  .call-bots button {
+    flex: 1;
+    min-height: 56px;
+    font-size: 18px;
+    background: var(--panel);
+    color: #c8e6ff;
+    border: 1px solid var(--line);
+  }
+  .call-bots button.on {
+    color: var(--accent);
+    border-color: var(--accent);
+    background: #0c1c29;
+    box-shadow: 0 0 20px rgba(123, 226, 255, 0.12);
+  }
+  .call-end {
+    display: none;
+    width: 100%;
+    min-height: 60px;
+    margin-top: 8px;
+    background: var(--down);
+    color: #020408;
+    border: none;
+    font-size: 20px;
+    letter-spacing: 1px;
+    text-transform: uppercase;
+  }
+  #pane-call.live .call-end { display: block; }
+  .call-hint {
+    margin: 8px 2px;
+    font-size: 16px;
+    font-weight: 600;
+    line-height: 1.35;
+    color: #c8e6ff;
+  }
+  #pane-call.live .call-hint { display: none; }
+  .call-feed {
+    flex: 1;
+    min-height: 0;
+    overflow-y: auto;
+    -webkit-overflow-scrolling: touch;
+    margin-top: 8px;
+  }
+  .call-line {
+    margin: 0 0 8px;
+    padding: 10px 12px;
+    border-radius: 0 10px 10px 0;
+    border-left: 2px solid var(--line);
+    background: var(--panel);
+  }
+  .call-line.you { border-left-color: var(--accent); background: #0c1c29; }
+  .call-line.bot { border-left-color: var(--up); }
+  .call-line.sys { border-left-color: var(--dim); }
+  .call-line .who {
+    display: block;
+    font-size: 13px;
+    font-weight: 700;
+    letter-spacing: 1.4px;
+    text-transform: uppercase;
+    color: var(--accent);
+    margin-bottom: 3px;
+  }
+  .call-line.bot .who { color: var(--up); }
+  .call-line .said {
+    display: block;
+    font-size: 18px;
+    font-weight: 700;
+    line-height: 1.35;
+    color: #c8e6ff;
+    white-space: pre-wrap;
+    word-wrap: break-word;
+  }
+  #pane-call button:focus-visible, .call-sheet button:focus-visible, .call-sheet input:focus-visible {
+    outline: 2px solid var(--accent);
+    outline-offset: 2px;
+  }
+  .call-sheet {
+    display: none;
+    position: fixed;
+    inset: 0;
+    z-index: 80;
+    background: rgba(2, 4, 8, 0.82);
+    align-items: flex-end;
+    justify-content: center;
+  }
+  .call-sheet.open { display: flex; }
+  .call-sheet-card {
+    width: min(560px, 100%);
+    max-height: 100%;
+    overflow-y: auto;
+    background: #020a12;
+    color: #c8e6ff;
+    border: 1px solid var(--line);
+    border-bottom: none;
+    border-radius: 16px 16px 0 0;
+    padding: 16px 16px calc(16px + var(--safe-bottom));
+    box-shadow: 0 -16px 40px rgba(0, 0, 0, 0.45);
+  }
+  .call-sheet-card h3 {
+    font-size: 22px;
+    font-weight: 700;
+    letter-spacing: 0.5px;
+    text-transform: none;
+    color: var(--accent);
+    margin: 0 0 12px;
+    text-shadow: 0 0 18px rgba(123, 226, 255, 0.28);
+  }
+  .call-sheet label {
+    display: block;
+    font-size: 14px;
+    font-weight: 700;
+    letter-spacing: 0.4px;
+    color: #c8e6ff;
+    margin-top: 8px;
+  }
+  .call-sheet input {
+    width: 100%;
+    margin: 6px 0 8px;
+    padding: 12px;
+    font-size: 18px;
+    font-weight: 600;
+    color: #c8e6ff;
+    background: var(--panel);
+    border: 1px solid var(--line);
+    border-radius: 10px;
+    color-scheme: dark;
+  }
+  .call-sheet input:focus {
+    border-color: var(--accent);
+    box-shadow: 0 0 0 2px rgba(123, 226, 255, 0.12);
+  }
+  .call-sheet input::placeholder { color: var(--mid); opacity: 1; }
+  .call-sheet-help {
+    font-size: 15px;
+    font-weight: 600;
+    line-height: 1.4;
+    color: #c8e6ff;
+    margin: 4px 0 12px;
+  }
+  .call-sheet-actions { display: flex; gap: 8px; }
+  .call-sheet-actions button, .call-sheet-close {
+    flex: 1;
+    min-height: 56px;
+    font-size: 16px;
+    letter-spacing: 0.4px;
+    background: var(--panel);
+    color: var(--accent);
+    border: 1px solid var(--line);
+  }
+  #callPingBtn { border-color: var(--accent); }
+  .call-sheet-close {
+    width: 100%;
+    margin-top: 8px;
+  }
+  #callSheetStatus {
+    min-height: 1.3em;
+    margin-top: 10px;
+    font-size: 18px;
+    font-weight: 700;
+    color: var(--up);
+  }
+
+  /* --------------------------------------------------------------- nextcloud */
+  .cloud-status {
+    background: var(--panel);
+    border: 1px solid var(--line);
+    border-radius: 12px;
+    padding: 12px;
+    margin-bottom: 8px;
+  }
+  .cloud-status-top { display: flex; align-items: center; justify-content: space-between; gap: 8px; }
+  .cloud-badge {
+    display: inline-flex; align-items: center; gap: 8px;
+    min-height: 36px; padding: 0 12px; border-radius: 999px;
+    font-size: 14px; font-weight: 800; letter-spacing: 0.6px; text-transform: uppercase;
+    color: var(--accent); background: #0c1c29;
+  }
+  .cloud-badge::before {
+    content: ''; width: 10px; height: 10px; border-radius: 50%; background: currentColor;
+    box-shadow: 0 0 8px currentColor;
+  }
+  .cloud-badge.ok { color: #021208; background: var(--up); }
+  .cloud-badge.bad { color: #1a0505; background: var(--down); }
+  .cloud-badge.warn { color: #1a1000; background: #ffb84d; }
+  .cloud-badge.wait { color: #021018; background: var(--accent); }
+  #cloudRefresh.busy { opacity: 0.85; }
+  .cloud-title { margin-top: 8px; font-size: 22px; font-weight: 800; color: #c8e6ff; line-height: 1.2; }
+  .cloud-meta { margin-top: 2px; font-size: 15px; font-weight: 700; color: var(--accent); min-height: 1.2em; }
+  .cloud-storage {
+    margin-top: 4px; font-size: 18px; font-weight: 800; color: #c8e6ff;
+    font-variant-numeric: tabular-nums; line-height: 1.3;
+  }
+  .cloud-activity {
+    min-height: 1.25em; margin: 6px 0 8px;
+    font-size: 16px; font-weight: 700; color: #c8e6ff;
+  }
+  .cloud-activity.ok { color: var(--up); }
+  .cloud-activity.bad { color: var(--down); }
+  .cloud-nav { display: flex; gap: 8px; align-items: stretch; margin-bottom: 8px; }
+  #cloudUp { min-width: 72px; min-height: 48px; padding: 0 12px; }
+  #cloudUp:disabled { opacity: 0.4; }
+  .cloud-crumbs {
+    flex: 1; display: flex; align-items: center; gap: 2px;
+    overflow-x: auto; min-height: 48px; min-width: 0;
+    background: var(--panel); border: 1px solid var(--line); border-radius: 10px;
+    padding: 4px;
+    -webkit-overflow-scrolling: touch;
+  }
+  .cloud-crumb, .cloud-sep {
+    font-family: inherit; font-size: 16px; font-weight: 800; color: #c8e6ff;
+    background: transparent; border: none; border-radius: 8px;
+    min-height: 40px; padding: 0 8px; white-space: nowrap;
+  }
+  .cloud-sep { color: var(--accent); padding: 0 2px; }
+  .cloud-crumb.here { color: #021018; background: var(--accent); }
+  .cloud-actions { display: flex; gap: 8px; margin: 8px 0; }
+  .cloud-actions .hud-btn { flex: 1; min-height: 52px; padding: 0 10px; }
+  #cloudUpload {
+    background: var(--accent); color: #021018; border-color: var(--accent); font-weight: 800;
+  }
+  .cloud-mkdir {
+    display: flex; gap: 8px; margin-bottom: 8px;
+  }
+  .cloud-mkdir.hidden { display: none; }
+  .cloud-mkdir input {
+    flex: 1; min-width: 0; min-height: 52px; padding: 12px;
+    background: var(--panel); border: 1px solid var(--line); border-radius: 10px;
+    color: #c8e6ff; font-size: 16px; font-weight: 700; font-family: inherit;
+  }
+  .cloud-mkdir input:focus { border-color: var(--accent); outline: none; }
+  .cloud-mkdir .hud-btn { min-height: 52px; }
+  .cloud-drop-hint {
+    display: none; margin: 0 0 8px; font-size: 14px; font-weight: 700; color: #c8e6ff;
+  }
+  .cloud-footnote {
+    margin: 8px 0 4px; font-size: 14px; font-weight: 700; color: #c8e6ff; line-height: 1.35;
+  }
+  #pane-cloud.dragover { box-shadow: inset 0 0 0 2px var(--accent); }
+  .cloud-row {
+    display: flex; align-items: stretch; gap: 6px;
+    background: var(--panel); border-left: 2px solid var(--line);
+    border-radius: 0 10px 10px 0; margin-bottom: 6px; min-height: 64px;
+  }
+  .cloud-row.busy { border-left-color: var(--accent); background: #0c1c29; }
+  .cloud-open {
+    flex: 1; min-width: 0; display: flex; align-items: center; gap: 10px;
+    min-height: 64px; padding: 8px 8px 8px 10px;
+    background: transparent; border: none; color: inherit; text-align: left;
+    font-family: inherit; touch-action: manipulation;
+  }
+  .cloud-ico {
+    width: 36px; height: 36px; flex-shrink: 0; color: var(--accent);
+    display: flex; align-items: center; justify-content: center;
+  }
+  .cloud-ico svg { width: 28px; height: 28px; }
+  .cloud-ico.folder { color: var(--accent); }
+  .cloud-ico.image { color: var(--up); }
+  .cloud-ico.pdf { color: #ffb84d; }
+  .cloud-ico.audio, .cloud-ico.text, .cloud-ico.file { color: #c8e6ff; }
+  .cloud-main { display: flex; flex-direction: column; min-width: 0; }
+  .cloud-name {
+    font-size: 16px; font-weight: 800; color: #c8e6ff; line-height: 1.25;
+    overflow-wrap: anywhere;
+  }
+  .cloud-sub {
+    margin-top: 2px; font-size: 13px; font-weight: 700; color: var(--accent);
+    font-variant-numeric: tabular-nums;
+  }
+  .cloud-side { display: flex; flex-shrink: 0; align-items: center; gap: 6px; padding-right: 8px; }
+  .cloud-dl, .cloud-view {
+    min-width: 64px; min-height: 48px; padding: 0 10px;
+    border-radius: 10px; border: 1px solid var(--line); background: #020a12;
+    color: var(--accent); font-family: inherit; font-size: 14px; font-weight: 800;
+    touch-action: manipulation;
+  }
+  .cloud-dl { min-width: 104px; background: var(--accent); color: #021018; border-color: var(--accent); }
+  .cloud-job {
+    display: flex; flex-wrap: wrap; align-items: baseline; gap: 4px 10px;
+    background: #0c1c29; border-radius: 10px; padding: 10px 12px; margin-bottom: 6px;
+    font-size: 15px; font-weight: 700; color: #c8e6ff;
+  }
+  .cloud-job.ok { color: var(--up); }
+  .cloud-job.bad { color: var(--down); }
+  .cloud-job.skip { color: #ffb84d; }
+  .cloud-job-label { flex: 1; min-width: 0; overflow-wrap: anywhere; color: #c8e6ff; }
+  .cloud-job-detail { font-weight: 800; }
+  .cloud-job-bar { flex: 1 0 100%; margin-top: 6px; }
+  .bar > i.indeterminate {
+    width: 35%;
+    animation: cloudSlide 1.1s ease-in-out infinite;
+  }
+  @keyframes cloudSlide {
+    0% { transform: translateX(-120%); }
+    100% { transform: translateX(320%); }
+  }
+  .cloud-preview-body img {
+    display: block; max-width: 100%; max-height: 60vh; margin: 0 auto; border-radius: 8px;
+  }
+  .cloud-preview-body iframe {
+    width: 100%; height: 60vh; border: 0; background: #fff; border-radius: 8px;
+  }
+  .cloud-preview-body pre {
+    white-space: pre-wrap; word-break: break-word; margin: 0;
+    font-size: 16px; font-weight: 600; line-height: 1.4; color: #c8e6ff;
+    max-height: 55vh; overflow: auto;
+  }
+  .cloud-preview-note { font-size: 16px; font-weight: 700; color: #c8e6ff; }
+  #cloudConfirmYes { background: #ffb84d; color: #1a1000; border-color: #ffb84d; }
+  #pane-cloud button:focus-visible, #pane-cloud input:focus-visible,
+  #cloudPreview button:focus-visible, #cloudConfirm button:focus-visible {
+    outline: 2px solid var(--accent); outline-offset: 2px;
+  }
+  @media (min-width: 520px) {
+    .nav-btn { font-size: 12px; letter-spacing: 0.8px; padding: 12px 4px; }
+    .cloud-drop-hint { display: block; }
+  }
 
   @media (prefers-reduced-motion: reduce) {
     *, *::before, *::after {
@@ -288,6 +794,7 @@
   <div class="topbar">
     <div class="brand">Wilson // Jarvis</div>
     <div class="top-right">
+      <button type="button" class="hud-icon" id="hudRefresh" aria-label="Refresh">↻</button>
       <button class="install" id="installBtn">Install</button>
       <div class="status"><span class="dot" id="statusDot"></span><span id="systemStatus">ACTIVE</span></div>
     </div>
@@ -295,7 +802,18 @@
 
   <div class="panes">
     <div class="pane active" id="pane-home">
-      <h2>Status</h2>
+      <div id="dashNote" class="empty hidden"></div>
+      <section class="svc-card" id="svcCard">
+        <div class="svc-head">
+          <h2>Services</h2>
+          <button type="button" class="hud-btn" id="svcRefresh">Refresh</button>
+        </div>
+        <button type="button" id="restartBtn">Restart Gateway</button>
+        <div id="svcMsg" role="status"></div>
+        <div id="svcList"></div>
+        <button type="button" class="hud-btn block hidden" id="svcSetup">Open voice setup</button>
+      </section>
+      <div class="pane-head"><h2>Status</h2></div>
       <div class="tiles">
         <div class="tile rise" style="--i:0">
           <h4>Memory</h4><div class="value" id="memValue">--</div><div class="sub" id="memSub">--</div>
@@ -303,29 +821,74 @@
         </div>
         <div class="tile rise" style="--i:1"><h4>Queue</h4><div class="value" id="queueValue">--</div><div class="sub">scheduled</div></div>
         <div class="tile rise" style="--i:2"><h4>Skills</h4><div class="value" id="skillsValue">--</div><div class="sub">installed</div></div>
-        <div class="tile rise" style="--i:3"><h4>Mode</h4><div class="value" id="modeValue" style="font-size:15px;">--</div><div class="sub" id="modeSub">model</div></div>
+        <div class="tile rise" style="--i:3"><h4>Mode</h4><div class="value" id="modeValue" style="font-size:16px;">--</div><div class="sub" id="modeSub">model</div></div>
       </div>
       <h2>Watchlist</h2>
       <div id="watchlist"><div class="skel"></div><div class="skel"></div></div>
     </div>
 
     <div class="pane" id="pane-memory">
-      <h2>Memory</h2>
+      <div class="pane-head"><h2>Memory</h2></div>
+      <input id="memFilter" class="hud-search" type="text" placeholder="Filter memory" autocomplete="off" enterkeyhint="search">
       <div id="memoryList"><div class="skel"></div><div class="skel"></div><div class="skel"></div></div>
     </div>
 
     <div class="pane" id="pane-command">
-      <h2>Command</h2>
+      <div class="pane-head"><h2>Log</h2></div>
+      <input id="logFilter" class="hud-search" type="text" placeholder="Filter log" autocomplete="off" enterkeyhint="search">
       <div id="chatFeed"><div class="skel"></div><div class="skel"></div></div>
     </div>
-    <div class="pane" id="pane-call">
-      <h2>Voice Call</h2>
-      <div id="callFeed"><div class="card rise"><div class="meta">ready</div><div class="body">Tap ► Start Call and speak. Wilson answers with voice.</div></div></div>
-      <div style="display:flex;gap:10px;justify-content:center;align-items:center;margin-top:24px;">
-        <button class="cmd-btn" id="startCallBtn" style="padding:14px 22px;font-size:16px;" aria-label="Start call">► Start Call</button>
-        <button class="cmd-btn" id="endCallBtn" disabled style="padding:14px 22px;font-size:16px;background:#5a1a1a;color:#ffb3b3;border-color:#713;border-style:solid;" aria-label="End call">⏹ End</button>
+    <div class="pane" id="pane-cloud">
+      <section class="cloud-status" aria-label="Nextcloud status">
+        <div class="cloud-status-top">
+          <span id="cloudBadge" class="cloud-badge wait">…</span>
+          <button type="button" class="hud-btn" id="cloudRefresh">Refresh</button>
+        </div>
+        <div id="cloudTitle" class="cloud-title">Nextcloud</div>
+        <div id="cloudMeta" class="cloud-meta"></div>
+        <div id="cloudStorage" class="cloud-storage"></div>
+        <div class="bar hidden" id="cloudBarWrap"><i id="cloudBar"></i></div>
+      </section>
+      <div id="cloudActivity" class="cloud-activity" role="status"></div>
+      <div id="cloudGate" class="empty hidden"></div>
+      <button type="button" class="hud-btn block hidden" id="cloudSetup">Open setup</button>
+      <div id="cloudJobs" aria-live="polite"></div>
+      <div id="cloudBrowser" class="hidden">
+        <div class="cloud-nav">
+          <button type="button" class="hud-btn" id="cloudUp">Up</button>
+          <div id="cloudCrumbs" class="cloud-crumbs" aria-label="Folder path"></div>
+        </div>
+        <input id="cloudFilter" class="hud-search" type="search" placeholder="Filter this folder" autocomplete="off" enterkeyhint="search">
+        <div class="cloud-actions">
+          <button type="button" class="hud-btn" id="cloudUpload">Upload</button>
+          <button type="button" class="hud-btn" id="cloudMkdirBtn">New folder</button>
+        </div>
+        <input id="cloudFile" type="file" multiple hidden>
+        <p class="cloud-drop-hint">Or drop files here. They upload into this folder.</p>
+        <form id="cloudMkdir" class="cloud-mkdir hidden">
+          <input id="cloudMkdirName" type="text" maxlength="200" placeholder="Folder name" autocomplete="off" enterkeyhint="done">
+          <button type="submit" class="hud-btn" id="cloudMkdirSave">Create</button>
+          <button type="button" class="hud-btn" id="cloudMkdirCancel">Cancel</button>
+        </form>
+        <div id="cloudList" aria-live="polite"></div>
+        <p class="cloud-footnote">50 MB max. Files cannot be deleted from the phone.</p>
       </div>
-      <div style="text-align:center;margin-top:16px;font-size:12px;color:var(--dim);" id="callStatus">idle</div>
+    </div>
+    <div class="pane" id="pane-call">
+      <div id="callBanner" class="call-banner" role="alert"></div>
+      <div class="call-top">
+        <div id="callBot" class="call-bot">Voice</div>
+        <button type="button" id="callSetupBtn" class="call-setup">Setup</button>
+      </div>
+      <button type="button" id="callOrb" class="call-orb idle" aria-label="Start call">Start</button>
+      <div id="callState" class="call-state idle" aria-live="polite">TAP TO START</div>
+      <div class="call-bots">
+        <button type="button" id="botVision" aria-pressed="false">Vision</button>
+        <button type="button" id="botJarvis" aria-pressed="false">Jarvis</button>
+      </div>
+      <button type="button" id="endCallBtn" class="call-end">End call</button>
+      <p class="call-hint">Talk, then pause. Say bye or tschüss to hang up. Tap the circle to cut in.</p>
+      <div id="callFeed" class="call-feed" aria-live="polite"></div>
     </div>
   </div>
 
@@ -338,12 +901,58 @@
       <button class="nav-btn active" data-pane="pane-home">Home</button>
       <button class="nav-btn" data-pane="pane-memory">Memory</button>
       <button class="nav-btn" data-pane="pane-command">Log</button>
+      <button class="nav-btn" data-pane="pane-cloud">Cloud</button>
       <button class="nav-btn" data-pane="pane-call">📞 Voice</button>
     </div>
     <div class="ago" id="ago">connecting…</div>
   </div>
 </div>
 
+<div id="callSheet" class="call-sheet" role="dialog" aria-modal="true" aria-hidden="true" aria-labelledby="callSheetTitle">
+  <div class="call-sheet-card">
+    <h3 id="callSheetTitle">Voice setup</h3>
+    <form id="callSetupForm">
+      <label for="callKey">Phone key</label>
+      <input id="callKey" type="password" autocomplete="off" spellcheck="false" placeholder="Paste the phone key">
+      <label for="callUrl">Server URL</label>
+      <input id="callUrl" type="url" inputmode="url" autocapitalize="none" autocomplete="off" spellcheck="false" placeholder="https://your-tunnel.example">
+      <label for="callTopic">ntfy topic</label>
+      <input id="callTopic" type="text" autocapitalize="none" autocomplete="off" spellcheck="false" placeholder="topic name">
+      <p class="call-sheet-help">One-time link, then this sheet: index.html#pane-call&amp;k=…&amp;u=…&amp;t=… The key is saved on this phone and stripped from the address bar. It is never put in the repo.</p>
+      <div class="call-sheet-actions">
+        <button type="submit" id="callSaveBtn">Save</button>
+        <button type="button" id="callPingBtn">Test connection</button>
+      </div>
+    </form>
+    <div id="callSheetStatus" role="status"></div>
+    <button type="button" id="callSheetClose" class="call-sheet-close">Close</button>
+  </div>
+</div>
+
+<div id="cloudConfirm" class="call-sheet" role="dialog" aria-modal="true" aria-hidden="true" aria-labelledby="cloudConfirmTitle">
+  <div class="call-sheet-card">
+    <h3 id="cloudConfirmTitle">Replace file?</h3>
+    <p id="cloudConfirmBody" class="call-sheet-help"></p>
+    <div class="call-sheet-actions">
+      <button type="button" id="cloudConfirmYes">Overwrite</button>
+      <button type="button" id="cloudConfirmNo">Keep existing</button>
+    </div>
+  </div>
+</div>
+
+<div id="cloudPreview" class="call-sheet" role="dialog" aria-modal="true" aria-hidden="true" aria-labelledby="cloudPreviewTitle">
+  <div class="call-sheet-card">
+    <h3 id="cloudPreviewTitle">File</h3>
+    <div id="cloudPreviewBody" class="cloud-preview-body"></div>
+    <div class="call-sheet-actions" style="margin-top:12px">
+      <button type="button" id="cloudPreviewSave">Download</button>
+      <button type="button" id="cloudPreviewClose">Close</button>
+    </div>
+  </div>
+</div>
+
+<script src="voice.js"></script>
+<script src="cloud.js"></script>
 <script>
   const $ = (id) => document.getElementById(id);
   const reduceMotion = window.matchMedia('(prefers-reduced-motion: reduce)').matches;
@@ -384,22 +993,103 @@
     }, dur + 250);
   }
 
+  let lastMemory = [];
+  let lastCommands = [];
+  const localEchoes = [];
+
+  function paintMemory() {
+    const list = $('memoryList');
+    if (!list) return;
+    const q = (($('memFilter') && $('memFilter').value) || '').trim().toLowerCase();
+    const filtered = lastMemory.filter((item) => !q || String(item.text || '').toLowerCase().includes(q));
+    list.replaceChildren();
+    if (!filtered.length) {
+      const empty = document.createElement('div');
+      empty.className = 'empty';
+      empty.textContent = q ? 'Nothing matches that filter.' : 'No memory items yet.';
+      list.appendChild(empty);
+      return;
+    }
+    filtered.forEach((item, i) => {
+      const card = document.createElement('div');
+      card.className = 'card' + (item.active ? ' active' : '');
+      const body = document.createElement('div');
+      body.className = 'body';
+      body.textContent = item.text || '';
+      card.appendChild(body);
+      list.appendChild(card);
+      void i;
+    });
+  }
+
   function renderMemory(items) {
-    $('memoryList').innerHTML = items.map((item, i) =>
-      `<div class="card rise${item.active ? ' active' : ''}" style="--i:${i}"><div class="body">${esc(item.text)}</div></div>`
-    ).join('');
+    lastMemory = Array.isArray(items) ? items : [];
+    paintMemory();
+  }
+
+  function paintChat() {
+    const feed = $('chatFeed');
+    if (!feed) return;
+    const q = (($('logFilter') && $('logFilter').value) || '').trim().toLowerCase();
+    const echoes = localEchoes.filter((line) => {
+      const blob = ((line.time || '') + ' ' + (line.text || '')).toLowerCase();
+      return !q || blob.includes(q);
+    });
+    const filtered = lastCommands.filter((line) => {
+      const blob = ((line.time || '') + ' ' + (line.text || '')).toLowerCase();
+      return !q || blob.includes(q);
+    });
+    feed.replaceChildren();
+    let shown = 0;
+    echoes.forEach((line) => {
+      const card = document.createElement('div');
+      card.className = 'card local-echo';
+      const meta = document.createElement('div');
+      meta.className = 'meta';
+      meta.textContent = line.time || 'local echo';
+      const body = document.createElement('div');
+      body.className = 'body';
+      body.textContent = line.text || '';
+      card.appendChild(meta);
+      card.appendChild(body);
+      feed.appendChild(card);
+      shown += 1;
+    });
+    if (!filtered.length && !shown) {
+      const empty = document.createElement('div');
+      empty.className = 'empty';
+      empty.textContent = q ? 'Nothing matches that filter.' : 'No log lines yet.';
+      feed.appendChild(empty);
+      return;
+    }
+    filtered.forEach((line) => {
+      const card = document.createElement('div');
+      card.className = 'card';
+      const meta = document.createElement('div');
+      meta.className = 'meta';
+      meta.textContent = line.time || '';
+      const body = document.createElement('div');
+      body.className = 'body';
+      body.textContent = line.text || '';
+      card.appendChild(meta);
+      card.appendChild(body);
+      feed.appendChild(card);
+    });
   }
 
   function renderChat(lines) {
-    $('chatFeed').innerHTML = lines.map((line, i) =>
-      `<div class="card rise" style="--i:${i}"><div class="meta">${esc(line.time)}</div><div class="body">${esc(line.text)}</div></div>`
-    ).join('');
+    lastCommands = Array.isArray(lines) ? lines : [];
+    paintChat();
   }
 
   // Remember the last price per symbol so a change can flash.
   const lastPrice = {};
 
   function renderWatchlist(items) {
+    if (!items.length) {
+      $('watchlist').innerHTML = '<div class="empty">No watchlist prices yet.</div>';
+      return;
+    }
     $('watchlist').innerHTML = items.map((item, i) => {
       const cls = item.change >= 0 ? 'up' : 'down';
       const sign = item.change >= 0 ? '+' : '';
@@ -470,12 +1160,14 @@
       $('modeSub').textContent = model.includes('/') ? model.split('/')[0] : 'model';
 
       $('systemStatus').textContent = status.status || 'ACTIVE';
+      dashNote('');
 
       lastOk = Date.now();
       markAgo(true);
     } catch (e) {
       console.error('refresh', e);
       markAgo(false);
+      dashNote('Could not load the dashboard. Tap refresh in the header.');
     } finally {
       $('ago').classList.remove('spin');
     }
@@ -488,8 +1180,14 @@
       p.classList.toggle('leaving', false);
     });
     document.querySelectorAll('.nav-btn').forEach(b => b.classList.toggle('active', b.dataset.pane === id));
-    if (location.hash !== '#' + id) history.replaceState(null, '', '#' + id);
+    // Leave a setup fragment (#pane-call&k=…) alone so voice.js can save it
+    // and strip it. After that, the hash is only the pane id.
+    const hash = location.hash || '';
+    const setupStillThere = /(^#|&)(k|u|t)=/.test(hash);
+    if (!setupStillThere && hash !== '#' + id) history.replaceState(null, '', '#' + id);
     if (!silent) buzz(8);
+    if (id === 'pane-home') loadServices({ keepMessage: true });
+    if (id === 'pane-cloud' && window.WilsonCloud) WilsonCloud.activate();
   }
 
   document.querySelectorAll('.nav-btn').forEach(btn => {
@@ -514,11 +1212,8 @@
     input.value = '';
     buzz(15);
 
-    const feed = $('chatFeed');
-    const line = document.createElement('div');
-    line.className = 'card rise';
-    line.innerHTML = `<div class="meta">local echo</div><div class="body">${esc(text)}</div>`;
-    feed.prepend(line);
+    localEchoes.unshift({ time: 'local echo', text });
+    paintChat();
     switchPane('pane-command', true);
     // Not delivered: there is no backend attached. Re-point this at a live
     // endpoint to make the command pane real.
@@ -527,6 +1222,206 @@
   $('cmdInput').addEventListener('keydown', (e) => {
     if (e.key === 'Enter') $('sendBtn').click();
   });
+
+  if ($('memFilter')) $('memFilter').addEventListener('input', paintMemory);
+  if ($('logFilter')) $('logFilter').addEventListener('input', paintChat);
+  if ($('hudRefresh')) $('hudRefresh').addEventListener('click', () => {
+    refresh();
+    loadServices();
+    if (window.WilsonCloud) WilsonCloud.refresh();
+  });
+
+  // ---------------------------------------------------- live services + restart
+  const SVC_ORDER = ['gateway', 'rotator', 'tts', 'voice', 'cloud'];
+  let restarting = false;
+  let restartArmed = false;
+  let restartArmTimer = null;
+
+  function dashNote(text) {
+    const el = $('dashNote');
+    if (!el) return;
+    el.textContent = text || '';
+    el.classList.toggle('hidden', !text);
+  }
+
+  function svcMsg(text, kind) {
+    const el = $('svcMsg');
+    if (!el) return;
+    el.textContent = text || '';
+    el.className = kind || '';
+  }
+
+  function showSvcSetup(on) {
+    const btn = $('svcSetup');
+    if (btn) btn.classList.toggle('hidden', !on);
+  }
+
+  function resetRestartButton() {
+    restartArmed = false;
+    clearTimeout(restartArmTimer);
+    const btn = $('restartBtn');
+    if (!btn || restarting) return;
+    btn.textContent = 'Restart Gateway';
+    btn.classList.remove('armed', 'busy');
+    btn.disabled = false;
+  }
+
+  function renderServices(data) {
+    const list = $('svcList');
+    if (!list) return;
+    const services = (data && data.services) || {};
+    const keys = SVC_ORDER.filter((k) => services[k]).concat(
+      Object.keys(services).filter((k) => !SVC_ORDER.includes(k))
+    );
+    list.replaceChildren();
+    if (!keys.length) {
+      const empty = document.createElement('div');
+      empty.className = 'empty';
+      empty.textContent = 'No services reported.';
+      list.appendChild(empty);
+      return;
+    }
+    keys.forEach((key) => {
+      const svc = services[key] || {};
+      const openCloud = key === 'cloud';
+      const row = document.createElement(openCloud ? 'button' : 'div');
+      row.className = 'svc-row';
+      row.dataset.service = key;
+      if (openCloud) {
+        row.type = 'button';
+        row.setAttribute('aria-label', 'Open ' + (svc.name || 'Nextcloud'));
+      }
+      const dot = document.createElement('span');
+      dot.className = 'svc-dot ' + (svc.ok ? 'ok' : 'bad');
+      const name = document.createElement('div');
+      name.className = 'svc-name';
+      name.textContent = svc.name || key;
+      const meta = document.createElement('div');
+      meta.className = 'svc-meta';
+      const port = svc.port != null ? ':' + svc.port : '';
+      const ms = svc.ms != null ? svc.ms + ' ms' : '';
+      const bits = [port, ms].filter(Boolean);
+      if (openCloud) bits.push('Open');
+      meta.textContent = bits.join(' · ');
+      row.appendChild(dot);
+      row.appendChild(name);
+      row.appendChild(meta);
+      if (openCloud) row.addEventListener('click', () => switchPane('pane-cloud'));
+      list.appendChild(row);
+    });
+  }
+
+  async function loadServices(opts) {
+    const voice = window.WilsonVoice;
+    const restartBtn = $('restartBtn');
+    if (!voice || !voice.ready()) {
+      const list = $('svcList');
+      if (list) {
+        list.replaceChildren();
+        const empty = document.createElement('div');
+        empty.className = 'empty';
+        empty.textContent = 'Add the phone key and server to see live services.';
+        list.appendChild(empty);
+      }
+      if (restartBtn) restartBtn.classList.add('hidden');
+      showSvcSetup(true);
+      if (!restarting) svcMsg('');
+      return;
+    }
+    if (restartBtn) restartBtn.classList.remove('hidden');
+    showSvcSetup(false);
+    try {
+      if (!voice.url() && voice.topic()) {
+        try { await voice.refreshUrl(); } catch (e) {}
+      }
+      const r = await voice.api('/api/services', { timeout: 12000 });
+      let js = {};
+      try { js = await r.json(); } catch (e) { js = {}; }
+      if (r.status === 401) {
+        svcMsg('Wrong key. Open voice setup and paste it again.', 'bad');
+        showSvcSetup(true);
+        return;
+      }
+      if (!r.ok) {
+        svcMsg('Services returned an error (' + r.status + ').', 'bad');
+        return;
+      }
+      renderServices(js);
+      if (!(opts && opts.keepMessage)) svcMsg('');
+    } catch (err) {
+      if (err && err.code === 'timeout') svcMsg('The voice server did not answer.', 'bad');
+      else svcMsg('Could not reach the voice server.', 'bad');
+    }
+  }
+
+  async function restartGateway() {
+    const voice = window.WilsonVoice;
+    const btn = $('restartBtn');
+    if (!voice || !voice.ready() || restarting) return;
+    restarting = true;
+    restartArmed = false;
+    clearTimeout(restartArmTimer);
+    if (btn) {
+      btn.disabled = true;
+      btn.classList.remove('armed');
+      btn.classList.add('busy');
+      btn.textContent = 'Restarting gateway (takes ~30–45s)…';
+    }
+    svcMsg('Restarting gateway (takes ~30–45s)…', '');
+    try {
+      const r = await voice.api('/api/gateway/restart', { method: 'POST', timeout: 90000 });
+      let js = {};
+      try { js = await r.json(); } catch (e) { js = {}; }
+      if (r.status === 401) {
+        svcMsg('Wrong key. Open voice setup and paste it again.', 'bad');
+        showSvcSetup(true);
+      } else if (r.status === 429) {
+        svcMsg(js.error || 'Restart is cooling down. Try again in a moment.', 'bad');
+      } else if (!r.ok || js.ok === false) {
+        svcMsg(js.error || js.message || 'Gateway restart failed.', 'bad');
+      } else {
+        svcMsg(js.message || 'Hermes gateway restarted and healthy.', 'ok');
+      }
+    } catch (err) {
+      if (err && err.name === 'AbortError') return;
+      if (err && err.code === 'timeout') svcMsg('The restart took too long. Check the PC.', 'bad');
+      else svcMsg('Could not reach the voice server.', 'bad');
+    } finally {
+      restarting = false;
+      resetRestartButton();
+      loadServices({ keepMessage: true });
+    }
+  }
+
+  if ($('svcRefresh')) $('svcRefresh').addEventListener('click', () => loadServices());
+  if ($('svcSetup')) $('svcSetup').addEventListener('click', () => {
+    const tab = document.querySelector('[data-pane="pane-call"]');
+    if (tab) tab.click();
+    if (window.WilsonVoice) WilsonVoice.openSetup('Add the phone key and server so Home can see the gateway.');
+  });
+  if ($('restartBtn')) $('restartBtn').addEventListener('click', () => {
+    if (restarting) return;
+    const voice = window.WilsonVoice;
+    if (!voice || !voice.ready()) {
+      const tab = document.querySelector('[data-pane="pane-call"]');
+      if (tab) tab.click();
+      if (voice) voice.openSetup('Add the phone key and server so Home can restart the gateway.');
+      return;
+    }
+    if (!restartArmed) {
+      restartArmed = true;
+      $('restartBtn').textContent = 'Tap again to restart';
+      $('restartBtn').classList.add('armed');
+      clearTimeout(restartArmTimer);
+      restartArmTimer = setTimeout(resetRestartButton, 5000);
+      return;
+    }
+    restartGateway();
+  });
+  setInterval(() => {
+    const home = $('pane-home');
+    if (home && home.classList.contains('active')) loadServices();
+  }, 20000);
 
   // ---------------------------------------------------------- PWA plumbing
   const isStandalone = window.matchMedia('(display-mode: standalone)').matches
@@ -571,6 +1466,13 @@
   });
 
   if ('serviceWorker' in navigator) {
+    // First install has no controller yet. An update (new cache version)
+    // replaces the controller — reload once so the phone actually runs it.
+    let hadController = !!navigator.serviceWorker.controller;
+    navigator.serviceWorker.addEventListener('controllerchange', () => {
+      if (!hadController) { hadController = true; return; }
+      location.reload();
+    });
     window.addEventListener('load', () => {
       navigator.serviceWorker.register('./sw.js').catch(console.error);
     });
@@ -582,12 +1484,23 @@
     if (document.visibilityState === 'visible') refresh();
   });
 
-  switchPane(location.hash ? location.hash.slice(1) : 'pane-home', true);
+  function paneFromHash() {
+    const hashBody = (location.hash || '').replace(/^#/, '');
+    if (/(^|&)(k|u|t)=/.test(hashBody)) return '';
+    return hashBody.split('&')[0].split('=')[0];
+  }
+  // A warm app (home-screen shortcut, or a hash-only navigation) must still
+  // open the named pane. Setup fragments stay with voice.js.
+  window.addEventListener('hashchange', () => {
+    const id = paneFromHash();
+    if (id && $(id)) switchPane(id, true);
+  });
+  const paneGuess = paneFromHash();
+  switchPane(paneGuess && $(paneGuess) ? paneGuess : 'pane-home', true);
   refresh();
+  loadServices();
   setInterval(refresh, 5000);
   setInterval(() => markAgo(true), 1000);
 </script>
-
-  <script src="voice.js"></script>
 </body>
 </html>
