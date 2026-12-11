@@ -1,6 +1,6 @@
 {
-  "pending": 51,
-  "total": 71,
+  "pending": 42,
+  "total": 70,
   "items": [
     {
       "title": "wilson-memory-compaction",
@@ -9,10 +9,6 @@
     {
       "title": "daily-bike-forecast",
       "status": "paused"
-    },
-    {
-      "title": "Daily Pembina Valley Events maintenance",
-      "status": "enabled"
     },
     {
       "title": "pembina maintenance check",
@@ -28,11 +24,11 @@
     },
     {
       "title": "Telegram Gateway Watchdog",
-      "status": "enabled"
+      "status": "paused"
     },
     {
       "title": "Rate-limit watchdog",
-      "status": "enabled"
+      "status": "paused"
     },
     {
       "title": "Memory Compaction Backup",
@@ -48,6 +44,10 @@
     },
     {
       "title": "Wilson Self-Improvement Weekly",
+      "status": "paused"
+    },
+    {
+      "title": "Daily Bible verse + lexicon card",
       "status": "paused"
     }
   ]

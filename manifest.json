@@ -65,11 +65,6 @@
       "name": "Voice Call",
       "short_name": "Call",
       "url": "./index.html#pane-call"
-    },
-    {
-      "name": "Cloud",
-      "short_name": "Cloud",
-      "url": "./index.html#pane-cloud"
     }
   ]
 }
