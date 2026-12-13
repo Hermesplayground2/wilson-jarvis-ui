@@ -822,6 +822,7 @@
         <div class="tile rise" style="--i:1"><h4>Queue</h4><div class="value" id="queueValue">--</div><div class="sub">scheduled</div></div>
         <div class="tile rise" style="--i:2"><h4>Skills</h4><div class="value" id="skillsValue">--</div><div class="sub">installed</div></div>
         <div class="tile rise" style="--i:3"><h4>Mode</h4><div class="value" id="modeValue" style="font-size:16px;">--</div><div class="sub" id="modeSub">model</div></div>
+        <div class="tile rise" style="--i:4"><h4>Grok Bot</h4><div class="value" id="gbValue">--</div><div class="sub" id="gbSub">weekly used</div><div class="bar"><i id="gbBar"></i></div></div>
       </div>
       <h2>Watchlist</h2>
       <div id="watchlist"><div class="skel"></div><div class="skel"></div></div>
@@ -1138,6 +1139,14 @@
         loadJSON('data/watchlist.json').catch(() => []),
         loadJSON('data/commands.json').catch(() => [])
       ]);
+      // Grok Bot usage is optional: a missing or unreadable file must not
+      // break the rest of the dashboard.
+      let gbData = null;
+      try {
+        gbData = await loadJSON('data/grokbot_usage.json');
+      } catch (e) {
+        gbData = null;
+      }
       renderMemory(memory);
       renderWatchlist(watchlist);
       renderChat(commands);
@@ -1158,6 +1167,19 @@
       const model = String(status.mode || '');
       $('modeValue').textContent = model.split('/').pop().replace(/:free$/, '') || '--';
       $('modeSub').textContent = model.includes('/') ? model.split('/')[0] : 'model';
+
+      if (gbData && gbData.weeklyUsedPct != null) {
+        const gbPct = Number(gbData.weeklyUsedPct);
+        $('gbValue').textContent = gbPct + '%';
+        $('gbBar').style.width = gbPct + '%';
+        // Reuse the existing warning colour on the bar.
+        $('gbBar').classList.toggle('hot', gbPct >= 80);
+        const reset = new Date(gbData.resetsAt);
+        const resetTxt = reset.toLocaleString(undefined, {
+          month: 'short', day: 'numeric', hour: '2-digit', minute: '2-digit'
+        });
+        $('gbSub').textContent = 'resets ' + resetTxt + ' · $' + gbData.creditsLeftUsd + ' credits';
+      }
 
       $('systemStatus').textContent = status.status || 'ACTIVE';
       dashNote('');
