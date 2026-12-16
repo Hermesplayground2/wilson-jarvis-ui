@@ -1584,18 +1584,87 @@
       return false;
     }
     if (!alpaca) {
-      // Dynamic import of the client
+      showTradeStatus('Loading trading module…', '');
+      // Dynamic import of the client with error handling
       const script = document.createElement('script');
       script.src = 'trading/alpaca-client.js';
+      let loaded = false;
+      const timeout = setTimeout(() => {
+        if (!loaded) {
+          showTradeStatus('Loading fallback…', '');
+          loadFallbackClient();
+        }
+      }, 8000);
       script.onload = () => {
-        alpaca = new window.AlpacaClient(getTradeKey(), getTradeSecret(), true);
-        loadTrading();
+        loaded = true;
+        clearTimeout(timeout);
+        try {
+          alpaca = new window.AlpacaClient(getTradeKey(), getTradeSecret(), true);
+          loadTrading();
+        } catch (e) {
+          console.error('AlpacaClient init error', e);
+          loadFallbackClient();
+        }
+      };
+      script.onerror = () => {
+        loaded = true;
+        clearTimeout(timeout);
+        loadFallbackClient();
       };
       document.head.appendChild(script);
     } else {
       loadTrading();
     }
     return true;
+  }
+
+  function loadFallbackClient() {
+    // Inline fallback AlpacaClient if script load fails
+    window.AlpacaClient = class AlpacaClient {
+      constructor(apiKey, secretKey, paper = true) {
+        this.base = paper ? 'https://paper-api.alpaca.markets' : 'https://api.alpaca.markets';
+        this.dataBase = 'https://data.alpaca.markets';
+        this.headers = {
+          'APCA-API-KEY-ID': apiKey,
+          'APCA-API-SECRET-KEY': secretKey,
+          'Content-Type': 'application/json'
+        };
+      }
+      async request(method, path, body) {
+        const res = await fetch(this.base + path, { method, headers: this.headers, body: body ? JSON.stringify(body) : undefined });
+        if (!res.ok) throw new Error(`${res.status} ${await res.text()}`);
+        return res.json();
+      }
+      async dataRequest(method, path, body) {
+        const res = await fetch(this.dataBase + path, { method, headers: this.headers, body: body ? JSON.stringify(body) : undefined });
+        if (!res.ok) throw new Error(`${res.status} ${await res.text()}`);
+        return res.json();
+      }
+      getAccount() { return this.request('GET', '/v2/account'); }
+      getPositions() { return this.request('GET', '/v2/positions'); }
+      getOrders(status = 'open') { return this.request('GET', `/v2/orders?status=${status}&limit=50`); }
+      placeOrder(order) { return this.request('POST', '/v2/orders', order); }
+      cancelOrder(id) { return this.request('DELETE', `/v2/orders/${id}`); }
+      cancelAllOrders() { return this.request('DELETE', '/v2/orders'); }
+      getLatestQuotes(symbols) { const sym = symbols.join(','); return this.dataRequest('GET', `/v2/stocks/quotes/latest?symbols=${sym}`); }
+      getLatestBars(symbols, timeframe = '1Min') { const sym = symbols.join(','); return this.dataRequest('GET', `/v2/stocks/bars/latest?symbols=${sym}&timeframe=${timeframe}`); }
+      getBars(symbol, timeframe, start, end, limit = 100) {
+        const params = new URLSearchParams({ timeframe, limit: String(limit) });
+        if (start) params.set('start', start);
+        if (end) params.set('end', end);
+        return this.dataRequest('GET', `/v2/stocks/${symbol}/bars?${params}`);
+      }
+      connectStream(onMessage, onOpen, onClose) {
+        const ws = new WebSocket('wss://paper-api.alpaca.markets/stream');
+        ws.onopen = () => { ws.send(JSON.stringify({ action: 'auth', key: this.headers['APCA-API-KEY-ID'], secret: this.headers['APCA-API-SECRET-KEY'] })); if (onOpen) onOpen(); };
+        ws.onmessage = (e) => { try { onMessage(JSON.parse(e.data)); } catch {}; };
+        ws.onclose = () => { if (onClose) onClose(); };
+        return ws;
+      }
+      subscribe(ws, channels) { ws.send(JSON.stringify({ action: 'subscribe', ...channels })); }
+    };
+    alpaca = new window.AlpacaClient(getTradeKey(), getTradeSecret(), true);
+    loadTrading();
   }
 
   async function loadTrading() {
