@@ -1768,7 +1768,7 @@
 
   // Quick order
   if ($('tradeSetup')) $('tradeSetup').addEventListener('click', openTradeSetup);
-    $('placeOrder').addEventListener('click', async () => {
+  if ($('placeOrder')) $('placeOrder').addEventListener('click', async () => {
       if (!alpaca) { initAlpaca(); return; }
       const msg = $('orderMsg');
       msg.textContent = 'Placing...';
@@ -1794,7 +1794,6 @@
     $('orderType').addEventListener('change', () => {
       $('orderLimit').style.display = $('orderType').value === 'limit' ? 'block' : 'none';
     });
-  }
 
   // Initialize trading when pane becomes active
   const origSwitchPane = switchPane;
