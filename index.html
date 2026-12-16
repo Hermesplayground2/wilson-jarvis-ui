@@ -891,6 +891,41 @@
       <p class="call-hint">Talk, then pause. Say bye or tschüss to hang up. Tap the circle to cut in.</p>
       <div id="callFeed" class="call-feed" aria-live="polite"></div>
     </div>
+
+    <div class="pane" id="pane-trading">
+      <div class="pane-head"><h2>Trading</h2></div>
+      <div id="tradeStatus" class="empty hidden"></div>
+      <button type="button" class="hud-btn" id="tradeSetup" style="margin-bottom:12px">Setup Alpaca Keys</button>
+      <section class="svc-card" id="tradeAccount">
+        <div class="svc-head"><h3>Account</h3></div>
+        <div class="tiles" style="margin-top:8px">
+          <div class="tile"><h4>Cash</h4><div class="value" id="acctCash">--</div></div>
+          <div class="tile"><h4>Buying Power</h4><div class="value" id="acctBP">--</div></div>
+          <div class="tile"><h4>Portfolio</h4><div class="value" id="acctPortfolio">--</div></div>
+          <div class="tile"><h4>P&L Today</h4><div class="value" id="acctPnL">--</div></div>
+        </div>
+      </section>
+      <h3>Positions</h3>
+      <div id="positions"><div class="skel"></div><div class="skel"></div></div>
+      <h3>Quick Order</h3>
+      <div class="tiles" style="grid-template-columns:1fr;gap:8px">
+        <div class="tile" style="padding:12px">
+          <select id="orderSymbol" class="hud-search" style="width:100%;margin-bottom:8px"></select>
+          <div style="display:flex;gap:8px">
+            <select id="orderSide" class="hud-search" style="flex:1"><option value="buy">Buy</option><option value="sell">Sell</option></select>
+            <select id="orderType" class="hud-search" style="flex:1"><option value="market">Market</option><option value="limit">Limit</option></select>
+          </div>
+          <div style="display:flex;gap:8px;margin-top:8px">
+            <input id="orderQty" class="hud-search" type="number" placeholder="Qty" step="1" min="1" style="flex:1">
+            <input id="orderLimit" class="hud-search" type="number" placeholder="Limit Price" step="0.01" min="0" style="flex:1;display:none">
+          </div>
+          <button type="button" class="hud-btn block" id="placeOrder" style="margin-top:8px">Place Paper Order</button>
+          <div id="orderMsg" style="margin-top:6px;font-size:14px;font-weight:700"></div>
+        </div>
+      </div>
+      <h3 style="margin-top:16px">Open Orders</h3>
+      <div id="openOrders"><div class="skel"></div></div>
+    </div>
   </div>
 
   <div class="bottom">
@@ -904,6 +939,7 @@
       <button class="nav-btn" data-pane="pane-command">Log</button>
       <button class="nav-btn" data-pane="pane-cloud">Cloud</button>
       <button class="nav-btn" data-pane="pane-call">📞 Voice</button>
+      <button class="nav-btn" data-pane="pane-trading">📈 Trade</button>
     </div>
     <div class="ago" id="ago">connecting…</div>
   </div>
@@ -1523,6 +1559,158 @@
   loadServices();
   setInterval(refresh, 5000);
   setInterval(() => markAgo(true), 1000);
+
+  // ---------------------------------------------------------- Trading (Alpaca Paper)
+  const TRADING_KEY = 'alpaca.paper.key';
+  const TRADING_SECRET = 'alpaca.paper.secret';
+  let alpaca = null;
+  let tradeWs = null;
+
+  function getTradeKey() { return localStorage.getItem(TRADING_KEY) || ''; }
+  function getTradeSecret() { return localStorage.getItem(TRADING_SECRET) || ''; }
+  function hasTradeCreds() { return getTradeKey() && getTradeSecret(); }
+
+  function showTradeStatus(text, kind) {
+    const el = $('tradeStatus');
+    if (!el) return;
+    el.textContent = text || '';
+    el.className = 'empty ' + (kind || '');
+    el.classList.toggle('hidden', !text);
+  }
+
+  function initAlpaca() {
+    if (!hasTradeCreds()) {
+      showTradeStatus('Add Alpaca Paper API keys in Setup (below). Free at alpaca.markets', 'warn');
+      return false;
+    }
+    if (!alpaca) {
+      // Dynamic import of the client
+      const script = document.createElement('script');
+      script.src = 'trading/alpaca-client.js';
+      script.onload = () => {
+        alpaca = new window.AlpacaClient(getTradeKey(), getTradeSecret(), true);
+        loadTrading();
+      };
+      document.head.appendChild(script);
+    } else {
+      loadTrading();
+    }
+    return true;
+  }
+
+  async function loadTrading() {
+    if (!alpaca) return;
+    try {
+      showTradeStatus('', '');
+      const [account, positions, orders] = await Promise.all([
+        alpaca.getAccount(),
+        alpaca.getPositions(),
+        alpaca.getOrders('open')
+      ]);
+      renderAccount(account);
+      renderPositions(positions);
+      renderOrders(orders);
+      // WebSocket for real-time quotes
+      tradeWs = alpaca.connectStream(
+        (msg) => { console.log('Trade WS:', msg); },
+        () => { console.log('Trade WS connected'); },
+        () => { console.log('Trade WS closed'); }
+      );
+    } catch (e) {
+      console.error('Trading load error', e);
+      showTradeStatus('Failed to load: ' + e.message, 'bad');
+    }
+  }
+
+  function renderAccount(a) {
+    $('acctCash').textContent = '$' + Number(a.cash).toLocaleString(undefined, {maximumFractionDigits:2});
+    $('acctBP').textContent = '$' + Number(a.buying_power).toLocaleString(undefined, {maximumFractionDigits:2});
+    $('acctPortfolio').textContent = '$' + Number(a.portfolio_value).toLocaleString(undefined, {maximumFractionDigits:2});
+    const pnl = Number(a.equity) - Number(a.last_equity);
+    const pnlEl = $('acctPnL');
+    pnlEl.textContent = (pnl >= 0 ? '+' : '') + '$' + pnl.toLocaleString(undefined, {maximumFractionDigits:2});
+    pnlEl.className = 'value ' + (pnl >= 0 ? 'up' : 'down');
+  }
+
+  function renderPositions(positions) {
+    const el = $('positions');
+    if (!positions.length) { el.innerHTML = '<div class="empty">No positions</div>'; return; }
+    el.innerHTML = positions.map(p => {
+      const cls = Number(p.unrealized_pl) >= 0 ? 'up' : 'down';
+      return `<div class="watch-item">
+        <div><div class="watch-symbol">${p.symbol}</div><div class="watch-change ${cls}">${Number(p.unrealized_plpc).toFixed(2)}%</div></div>
+        <div class="watch-price ${cls}">${Number(p.qty)} × $${Number(p.current_price).toFixed(2)} = $${Number(p.market_value).toFixed(2)}</div>
+      </div>`;
+    }).join('');
+  }
+
+  function renderOrders(orders) {
+    const el = $('openOrders');
+    if (!orders.length) { el.innerHTML = '<div class="empty">No open orders</div>'; return; }
+    el.innerHTML = orders.map(o => `
+      <div class="watch-item">
+        <div><div class="watch-symbol">${o.symbol} ${o.side.toUpperCase()} ${o.type.toUpperCase()}</div>
+        <div class="watch-change">${o.filled_qty ? 'Filled ' + o.filled_qty + '/' + o.qty : 'Open'}</div></div>
+        <div class="watch-price">${o.limit_price ? '$' + Number(o.limit_price).toFixed(2) : 'Market'}</div>
+      </div>`).join('');
+  }
+
+  // Setup form for Alpaca keys
+  function openTradeSetup() {
+    const key = prompt('Alpaca Paper API Key ID:');
+    if (!key) return;
+    const secret = prompt('Alpaca Paper Secret Key:');
+    if (!secret) return;
+    localStorage.setItem(TRADING_KEY, key.trim());
+    localStorage.setItem(TRADING_SECRET, secret.trim());
+    initAlpaca();
+  }
+
+  // Quick order
+  if ($('tradeSetup')) $('tradeSetup').addEventListener('click', openTradeSetup);
+    $('placeOrder').addEventListener('click', async () => {
+      if (!alpaca) { initAlpaca(); return; }
+      const msg = $('orderMsg');
+      msg.textContent = 'Placing...';
+      msg.className = '';
+      try {
+        const symbol = $('orderSymbol').value;
+        const side = $('orderSide').value;
+        const type = $('orderType').value;
+        const qty = Number($('orderQty').value);
+        const limit = type === 'limit' ? Number($('orderLimit').value) : undefined;
+        if (!symbol || !qty) throw new Error('Symbol and qty required');
+        const order = { symbol, side, type, qty: String(qty), time_in_force: 'day' };
+        if (limit) order.limit_price = String(limit);
+        await alpaca.placeOrder(order);
+        msg.textContent = 'Order placed!';
+        msg.className = 'up';
+        loadTrading();
+      } catch (e) {
+        msg.textContent = 'Error: ' + e.message;
+        msg.className = 'down';
+      }
+    });
+    $('orderType').addEventListener('change', () => {
+      $('orderLimit').style.display = $('orderType').value === 'limit' ? 'block' : 'none';
+    });
+  }
+
+  // Initialize trading when pane becomes active
+  const origSwitchPane = switchPane;
+  window.switchPane = function(id, silent) {
+    origSwitchPane(id, silent);
+    if (id === 'pane-trading') initAlpaca();
+  };
+
+  // Populate symbol dropdown from watchlist
+  function populateTradeSymbols() {
+    const sel = $('orderSymbol');
+    if (!sel) return;
+    const watchSymbols = ['SLV', 'SPCX', 'RUM', 'PAAS', 'AAPL', 'TSLA', 'NVDA', 'MSFT', 'GOOGL', 'AMZN'];
+    sel.innerHTML = watchSymbols.map(s => `<option value="${s}">${s}</option>`).join('');
+  }
+  populateTradeSymbols();
 </script>
 </body>
 </html>
