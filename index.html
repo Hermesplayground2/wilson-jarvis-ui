@@ -918,6 +918,7 @@
       <button type="button" class="hud-btn" id="tradeSetup" style="margin-bottom:12px">Setup Alpaca Keys</button>
       <button type="button" class="hud-btn" id="tradeDemo" style="margin-bottom:12px;margin-left:8px">Load Demo Data</button>
       <button type="button" class="hud-btn" id="rumSimBtn" style="margin-bottom:12px;margin-left:8px">Simulate RUM Fluctuation</button>
+      <button type="button" class="hud-btn" id="tradeCLI" style="margin-bottom:12px;margin-left:8px">Alpaca CLI Guide</button>
       <section class="svc-card" id="tradeAccount">
         <div class="svc-head"><h3>Account</h3></div>
         <div class="tiles" style="margin-top:8px">
@@ -1874,10 +1875,68 @@
     else startRUMSimulation();
   }
 
+  // Alpaca CLI Guide modal
+  function showCLIGuide() {
+    const guide = `
+<div style="max-height:70vh;overflow:auto;padding:12px;font-family:monospace;font-size:12px;line-height:1.5;color:#c8e6ff">
+<h3 style="color:#7be2ff;margin-bottom:12px">Alpaca CLI Quick Reference</h3>
+
+<h4 style="color:#5aff7a;margin-top:16px">Install & Auth</h4>
+<pre>pip install alpaca-cli
+alpaca login          # OAuth → paper trading (no API keys)
+alpaca config set-mode paper</pre>
+
+<h4 style="color:#5aff7a;margin-top:16px">Account & Positions</h4>
+<pre>alpaca status           # Account: cash, BP, portfolio, P&L
+alpaca pos              # All positions with live P&L
+alpaca trading account status</pre>
+
+<h4 style="color:#5aff7a;margin-top:16px">Trading</h4>
+<pre>alpaca buy 10 SPY           # Market buy
+alpaca sell 5 AAPL          # Market sell
+alpaca order buy 10 TSLA --type limit --limit-price 240
+alpaca trading orders list  # All orders (open + filled)</pre>
+
+<h4 style="color:#5aff7a;margin-top:16px">Market Data</h4>
+<pre>alpaca quote SPY            # Latest quote
+alpaca data stock latest SPY
+alpaca data stock bars SPY --timeframe 1Min --limit 100
+alpaca clock                # Market open/close, next change</pre>
+
+<h4 style="color:#5aff7a;margin-top:16px">Options & Crypto</h4>
+<pre>alpaca option chain SPY --expiration 2025-01-17
+alpaca quote BTC/USD
+alpaca buy 0.01 BTC/USD --type market</pre>
+
+<h4 style="color:#5aff7a;margin-top:16px">Output Formats</h4>
+<pre>alpaca pos --json
+alpaca quote SPY --csv
+alpaca quote SPY --jq '.ask_price'</pre>
+
+<h4 style="color:#5aff7a;margin-top:16px">Dashboard (TUI)</h4>
+<pre>alpaca dashboard</pre>
+
+<p style="margin-top:16px;color:#3c7a99">
+Default = Paper trading. Set ALPACA_LIVE_TRADE=true for live.
+Config stored in ~/.config/alpaca-cli/
+</p>
+</div>`;
+    
+    // Create modal
+    const modal = document.createElement('div');
+    modal.style.cssText = 'position:fixed;top:0;left:0;right:0;bottom:0;background:rgba(0,0,0,0.9);z-index:10000;display:flex;align-items:center;justify-content:center;padding:20px';
+    modal.innerHTML = `<div style="background:#0a1620;border:1px solid #0b1d2e;border-radius:12px;max-width:90vw;max-height:90vh;width:600px">${guide}<button onclick="this.closest('div[style*=\"position:fixed\"]').remove()" style="margin-top:16px;width:100%;padding:10px;background:#0b1d2e;border:1px solid #0b1d2e;color:#7be2ff;border-radius:8px">Close</button></div>`;
+    document.body.appendChild(modal);
+    
+    // Close on backdrop click
+    modal.addEventListener('click', (e) => { if (e.target === modal) modal.remove(); });
+  }
+
   // Quick order
   if ($('tradeSetup')) $('tradeSetup').addEventListener('click', openTradeSetup);
   if ($('tradeDemo')) $('tradeDemo').addEventListener('click', loadDemoData);
   if ($('rumSimBtn')) $('rumSimBtn').addEventListener('click', toggleRUMSimulation);
+  if ($('tradeCLI')) $('tradeCLI').addEventListener('click', showCLIGuide);
   if ($('placeOrder')) $('placeOrder').addEventListener('click', async () => {
       if (!alpaca) { initAlpaca(); return; }
       const msg = $('orderMsg');
