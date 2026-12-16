@@ -790,6 +790,9 @@
   #cloudPreview button:focus-visible, #cloudConfirm button:focus-visible {
     outline: 2px solid var(--accent); outline-offset: 2px;
   }
+  @media (max-width: 420px) {
+    .nav-btn { font-size: 10px; letter-spacing: 0.2px; padding: 8px 2px; min-height: 40px; }
+  }
   @media (min-width: 520px) {
     .nav-btn { font-size: 12px; letter-spacing: 0.8px; padding: 12px 4px; }
     .cloud-drop-hint { display: block; }
@@ -951,10 +954,10 @@
       <button class="cmd-btn" id="sendBtn" aria-label="Send">➤</button>
     </div>
     <div class="nav">
-      <button class="nav-btn active" data-pane="pane-home">Home</button>
-      <button class="nav-btn" data-pane="pane-memory">Memory</button>
-      <button class="nav-btn" data-pane="pane-command">Log</button>
-      <button class="nav-btn" data-pane="pane-cloud">Cloud</button>
+      <button class="nav-btn active" data-pane="pane-home">🏠 Home</button>
+      <button class="nav-btn" data-pane="pane-memory">🧠 Mem</button>
+      <button class="nav-btn" data-pane="pane-command">📋 Log</button>
+      <button class="nav-btn" data-pane="pane-cloud">☁️ Cloud</button>
       <button class="nav-btn" data-pane="pane-call">📞 Voice</button>
       <button class="nav-btn" data-pane="pane-trading">📈 Trade</button>
     </div>
