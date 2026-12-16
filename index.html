@@ -1579,10 +1579,12 @@
   }
 
   function initAlpaca() {
+    console.log('[Trade] initAlpaca called, hasCreds:', hasTradeCreds());
     if (!hasTradeCreds()) {
       showTradeStatus('Add Alpaca Paper API keys in Setup (below). Free at alpaca.markets', 'warn');
       return false;
     }
+    console.log('[Trade] Credentials found, loading module...');
     if (!alpaca) {
       showTradeStatus('Loading trading module…', '');
       // Dynamic import of the client with error handling
@@ -1591,6 +1593,7 @@
       let loaded = false;
       const timeout = setTimeout(() => {
         if (!loaded) {
+          console.log('[Trade] Script load timeout, using fallback');
           showTradeStatus('Loading fallback…', '');
           loadFallbackClient();
         }
@@ -1598,21 +1601,25 @@
       script.onload = () => {
         loaded = true;
         clearTimeout(timeout);
+        console.log('[Trade] Script loaded, initializing AlpacaClient');
         try {
           alpaca = new window.AlpacaClient(getTradeKey(), getTradeSecret(), true);
+          console.log('[Trade] AlpacaClient created, loading trading data');
           loadTrading();
         } catch (e) {
-          console.error('AlpacaClient init error', e);
+          console.error('[Trade] AlpacaClient init error', e);
           loadFallbackClient();
         }
       };
       script.onerror = () => {
         loaded = true;
         clearTimeout(timeout);
+        console.error('[Trade] Script load failed (network)');
         loadFallbackClient();
       };
       document.head.appendChild(script);
     } else {
+      console.log('[Trade] Alpaca already initialized, reloading');
       loadTrading();
     }
     return true;
@@ -1668,25 +1675,29 @@
   }
 
   async function loadTrading() {
+    console.log('[Trade] loadTrading called, alpaca:', !!alpaca);
     if (!alpaca) return;
     try {
       showTradeStatus('', '');
+      console.log('[Trade] Fetching account, positions, orders...');
       const [account, positions, orders] = await Promise.all([
         alpaca.getAccount(),
         alpaca.getPositions(),
         alpaca.getOrders('open')
       ]);
+      console.log('[Trade] Data received:', { account: !!account, positions: positions?.length, orders: orders?.length });
       renderAccount(account);
       renderPositions(positions);
       renderOrders(orders);
       // WebSocket for real-time quotes
+      console.log('[Trade] Connecting WebSocket stream...');
       tradeWs = alpaca.connectStream(
-        (msg) => { console.log('Trade WS:', msg); },
-        () => { console.log('Trade WS connected'); },
-        () => { console.log('Trade WS closed'); }
+        (msg) => { console.log('[Trade] WS msg:', msg); },
+        () => { console.log('[Trade] WS connected'); },
+        () => { console.log('[Trade] WS closed'); }
       );
     } catch (e) {
-      console.error('Trading load error', e);
+      console.error('[Trade] loadTrading error', e);
       showTradeStatus('Failed to load: ' + e.message, 'bad');
     }
   }
