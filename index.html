@@ -16,15 +16,15 @@
 <script>
   // Auto-reload if service worker cache is stale
   (function() {
-    const VERSION = '10';
+    const VERSION = '13';
     try {
       const stored = localStorage.getItem('wilson.version');
       if (stored !== VERSION) {
         localStorage.setItem('wilson.version', VERSION);
-        if ('serviceWorker' in navigator) {
-          caches.keys().then(keys => keys.forEach(k => caches.delete(k)));
-        }
-        location.reload();
+        const wipe = (window.caches && caches.keys)
+          ? caches.keys().then((keys) => Promise.all(keys.map((k) => caches.delete(k)))).catch(() => {})
+          : Promise.resolve();
+        wipe.then(() => location.reload());
         return;
       }
     } catch (e) {}
@@ -208,8 +208,32 @@
   .watch-symbol { font-weight: 700; font-size: 16px; letter-spacing: 0.4px; color: #c8e6ff; }
   .watch-price { font-size: 18px; font-weight: 700; font-variant-numeric: tabular-nums; }
   .watch-change { font-size: 14px; font-weight: 700; margin-top: 2px; }
+  .watch-item > div:first-child { min-width: 0; flex: 1; }
+  .watch-item > div:last-child { flex-shrink: 0; text-align: right; }
+  .watch-item .watch-change { overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+  .tile .sub.up { color: var(--up); }
+  .tile .sub.down { color: var(--down); }
   .up { color: var(--up); }
   .down { color: var(--down); }
+  a.watch-symbol { color: var(--accent); text-decoration: underline; text-underline-offset: 3px; }
+  a.tile { display: block; text-decoration: none; color: inherit; }
+  a.tile:active { background: #0c1c29; }
+  #pane-trading > h3 {
+    font-size: 13px; text-transform: uppercase; letter-spacing: 2px;
+    color: var(--accent); margin: 14px 0 8px; font-weight: 700;
+  }
+  .quote-asof {
+    font-size: 12px; font-weight: 700; color: var(--mid);
+    letter-spacing: 0.2px; margin: 0 0 8px; line-height: 1.45;
+  }
+  .quote-asof.warn { color: #ffb84d; }
+  .quote-asof.bad { color: var(--down); }
+  .empty.warn { border-left-color: #ffb84d; }
+  .empty.bad { border-left-color: var(--down); }
+  .trade-actions { display: flex; flex-wrap: wrap; gap: 8px; margin: 4px 0 12px; }
+  .trade-actions .hud-btn { margin: 0; }
+  .trade-links { font-size: 13px; font-weight: 700; color: var(--mid); margin: 0 0 12px; line-height: 1.45; }
+  .trade-links a { color: var(--accent); }
 
   /* ---------------------------------------------------------------- bottom */
   .bottom {
@@ -913,12 +937,32 @@
     </div>
 
     <div class="pane" id="pane-trading">
-      <div class="pane-head"><h2>Trading</h2></div>
+      <div class="pane-head">
+        <h2>Trading</h2>
+        <button type="button" class="hud-btn" id="quoteRefresh">Refresh</button>
+      </div>
+      <p id="quoteAsOf" class="quote-asof" role="status">Loading live quotes…</p>
+      <div class="tiles" id="marketTape" aria-label="Market indicators">
+        <a class="tile" id="mkt-SPX" href="https://www.cnbc.com/quotes/.SPX" target="_blank" rel="noopener noreferrer">
+          <h4>S&amp;P 500</h4><div class="value">--</div><div class="sub">--</div>
+        </a>
+        <a class="tile" id="mkt-IXIC" href="https://www.cnbc.com/quotes/.IXIC" target="_blank" rel="noopener noreferrer">
+          <h4>Nasdaq</h4><div class="value">--</div><div class="sub">--</div>
+        </a>
+        <a class="tile" id="mkt-VIX" href="https://www.cnbc.com/quotes/.VIX" target="_blank" rel="noopener noreferrer">
+          <h4>VIX</h4><div class="value">--</div><div class="sub">--</div>
+        </a>
+      </div>
+      <h3>Live quotes</h3>
+      <div id="liveQuotes"><div class="skel"></div><div class="skel"></div></div>
       <div id="tradeStatus" class="empty hidden"></div>
-      <button type="button" class="hud-btn" id="tradeSetup" style="margin-bottom:12px">Setup Alpaca Keys</button>
-      <button type="button" class="hud-btn" id="tradeDemo" style="margin-bottom:12px;margin-left:8px">Load Demo Data</button>
+      <div class="trade-actions">
+        <button type="button" class="hud-btn" id="tradeSetup">Setup Alpaca Keys</button>
+        <button type="button" class="hud-btn" id="tradeDemo">Demo account</button>
+      </div>
+      <p class="trade-links">Paper orders stay on this phone. <a href="https://app.alpaca.markets/signup" target="_blank" rel="noopener noreferrer">Alpaca paper signup</a> · <a href="https://docs.alpaca.markets/us/docs/paper-trading" target="_blank" rel="noopener noreferrer">paper trading docs</a></p>
       <section class="svc-card" id="tradeAccount">
-        <div class="svc-head"><h3>Account</h3></div>
+        <div class="svc-head"><h3>Paper account</h3></div>
         <div class="tiles" style="margin-top:8px">
           <div class="tile"><h4>Cash</h4><div class="value" id="acctCash">--</div></div>
           <div class="tile"><h4>Buying Power</h4><div class="value" id="acctBP">--</div></div>
@@ -927,7 +971,7 @@
         </div>
       </section>
       <h3>Positions</h3>
-      <div id="positions"><div class="skel"></div><div class="skel"></div></div>
+      <div id="positions"><div class="empty">Paper account is optional.</div></div>
       <h3>Quick Order</h3>
       <div class="tiles" style="grid-template-columns:1fr;gap:8px">
         <div class="tile" style="padding:12px">
@@ -944,8 +988,8 @@
           <div id="orderMsg" style="margin-top:6px;font-size:14px;font-weight:700"></div>
         </div>
       </div>
-      <h3 style="margin-top:16px">Open Orders</h3>
-      <div id="openOrders"><div class="skel"></div></div>
+      <h3>Open orders</h3>
+      <div id="openOrders"><div class="empty">No open paper orders.</div></div>
     </div>
   </div>
 
@@ -1054,6 +1098,7 @@
   let lastMemory = [];
   let lastCommands = [];
   const localEchoes = [];
+  let tradingReady = false;
 
   function paintMemory() {
     const list = $('memoryList');
@@ -1267,6 +1312,10 @@
     if (!silent) buzz(8);
     if (id === 'pane-home') loadServices({ keepMessage: true });
     if (id === 'pane-cloud' && window.WilsonCloud) WilsonCloud.activate();
+    if (tradingReady) {
+      if (id === 'pane-trading') activateTrading();
+      else stopQuotePoll();
+    }
   }
 
   document.querySelectorAll('.nav-btn').forEach(btn => {
@@ -1308,6 +1357,10 @@
     refresh();
     loadServices();
     if (window.WilsonCloud) WilsonCloud.refresh();
+    if ($('pane-trading') && $('pane-trading').classList.contains('active')) {
+      loadLiveQuotes();
+      if (hasTradeCreds() && alpaca) loadTrading();
+    }
   });
 
   // ---------------------------------------------------- live services + restart
@@ -1553,7 +1606,7 @@
       location.reload();
     });
     window.addEventListener('load', () => {
-      navigator.serviceWorker.register('./sw.js').catch(console.error);
+      navigator.serviceWorker.register('./sw.js?v=13').catch(console.error);
     });
   }
 
@@ -1581,11 +1634,31 @@
   setInterval(refresh, 5000);
   setInterval(() => markAgo(true), 1000);
 
-  // ---------------------------------------------------------- Trading (Alpaca Paper)
+  // ---------------------------------------------------------- Trading
+  // Live quotes are public (CNBC, Yahoo fallback). Alpaca is only the optional
+  // paper account and needs keys that stay in localStorage.
   const TRADING_KEY = 'alpaca.paper.key';
   const TRADING_SECRET = 'alpaca.paper.secret';
+  const QUOTE_BOOK = [
+    { kind: 'market', key: 'SPX', cnbc: '.SPX', yahoo: '^GSPC', label: 'S&P 500' },
+    { kind: 'market', key: 'IXIC', cnbc: '.IXIC', yahoo: '^IXIC', label: 'Nasdaq' },
+    { kind: 'market', key: 'VIX', cnbc: '.VIX', yahoo: '^VIX', label: 'VIX' },
+    { kind: 'stock', key: 'SLV', cnbc: 'SLV', yahoo: 'SLV', label: 'SLV' },
+    { kind: 'stock', key: 'PAAS.TO', cnbc: 'PAAS.TO', yahoo: 'PAAS.TO', label: 'PAAS.TO' },
+    { kind: 'stock', key: 'SPCX', cnbc: 'SPCX', yahoo: 'SPCX', label: 'SPCX' },
+    { kind: 'stock', key: 'RUM', cnbc: 'RUM', yahoo: 'RUM', label: 'RUM' }
+  ];
+  const SESSION_LABEL = {
+    REG_MKT: 'market open',
+    PRE_MKT: 'pre-market',
+    POST_MKT: 'after hours',
+    CLOSE: 'market closed'
+  };
   let alpaca = null;
-  let tradeWs = null;
+  let demoAccount = false;
+  let quoteBusy = false;
+  let quoteTimer = null;
+  const quotePrices = {};
 
   function getTradeKey() { return localStorage.getItem(TRADING_KEY) || ''; }
   function getTradeSecret() { return localStorage.getItem(TRADING_SECRET) || ''; }
@@ -1599,55 +1672,315 @@
     el.classList.toggle('hidden', !text);
   }
 
+  function parseNum(raw) {
+    if (raw == null || raw === '') return null;
+    const n = Number(String(raw).replace(/[^0-9.+-]/g, ''));
+    return Number.isFinite(n) ? n : null;
+  }
+
+  function formatPx(n) {
+    if (!Number.isFinite(n)) return '--';
+    return n.toLocaleString(undefined, { minimumFractionDigits: 2, maximumFractionDigits: 2 });
+  }
+
+  function formatPct(n) {
+    if (!Number.isFinite(n)) return '--';
+    return (n > 0 ? '+' : '') + n.toFixed(2) + '%';
+  }
+
+  function formatMoney(n, signed) {
+    if (!Number.isFinite(n)) return '--';
+    const body = Math.abs(n).toLocaleString(undefined, { minimumFractionDigits: 2, maximumFractionDigits: 2 });
+    if (!signed) return (n < 0 ? '-$' : '$') + body;
+    if (n > 0) return '+$' + body;
+    if (n < 0) return '-$' + body;
+    return '$' + body;
+  }
+
+  function clsFor(n) {
+    if (!Number.isFinite(n) || n === 0) return '';
+    return n > 0 ? 'up' : 'down';
+  }
+
+  function clockText(d, withDate) {
+    const opts = withDate
+      ? { month: 'short', day: 'numeric', hour: 'numeric', minute: '2-digit', timeZoneName: 'short' }
+      : { hour: 'numeric', minute: '2-digit', timeZoneName: 'short' };
+    return d.toLocaleString(undefined, opts);
+  }
+
+  function quoteHref(cnbcSymbol) {
+    return 'https://www.cnbc.com/quotes/' + encodeURIComponent(cnbcSymbol);
+  }
+
+  function parseCnbcTime(raw) {
+    if (!raw) return null;
+    const fixed = String(raw).replace(/([+-]\d{2})(\d{2})$/, '$1:$2');
+    const d = new Date(fixed);
+    return Number.isNaN(d.getTime()) ? null : d;
+  }
+
+  function fetchTimed(url, ms) {
+    const ctrl = new AbortController();
+    const timer = setTimeout(() => ctrl.abort(), ms);
+    return fetch(url, { cache: 'no-store', credentials: 'omit', signal: ctrl.signal })
+      .finally(() => clearTimeout(timer));
+  }
+
+  async function fetchCnbcBook() {
+    const params = new URLSearchParams({
+      symbols: QUOTE_BOOK.map((q) => q.cnbc).join('|'),
+      requestMethod: 'itv',
+      noform: '1',
+      partnerId: '2',
+      fund: '1',
+      exthrs: '1',
+      output: 'json',
+      events: '1'
+    });
+    const res = await fetchTimed('https://quote.cnbc.com/quote-html-webservice/restQuote/symbolType/symbol?' + params.toString(), 12000);
+    if (!res.ok) throw new Error('CNBC ' + res.status);
+    const data = await res.json();
+    const rows = data && data.FormattedQuoteResult && data.FormattedQuoteResult.FormattedQuote;
+    if (!Array.isArray(rows)) throw new Error('CNBC response');
+    const bySymbol = {};
+    rows.forEach((row) => {
+      if (!row || row.code !== 0) return;
+      const price = parseNum(row.last);
+      if (price == null) return;
+      bySymbol[row.symbol] = {
+        price,
+        change: parseNum(row.change_pct),
+        name: row.name || row.shortName || '',
+        currency: row.currencyCode || '',
+        exchange: row.exchange || '',
+        timeText: row.last_timedate || '',
+        time: parseCnbcTime(row.last_time),
+        session: row.curmktstatus || '',
+        source: 'CNBC'
+      };
+    });
+    return bySymbol;
+  }
+
+  async function fetchYahooOne(yahooSymbol) {
+    const target = 'https://query1.finance.yahoo.com/v8/finance/chart/'
+      + encodeURIComponent(yahooSymbol) + '?range=1d&interval=1d';
+    const res = await fetchTimed('https://proxy.cors.dev/' + target, 12000);
+    if (!res.ok) throw new Error('Yahoo ' + res.status);
+    const data = await res.json();
+    const meta = data && data.chart && data.chart.result && data.chart.result[0] && data.chart.result[0].meta;
+    const price = meta ? Number(meta.regularMarketPrice) : NaN;
+    if (!Number.isFinite(price)) throw new Error('Yahoo empty');
+    const prev = Number(meta.chartPreviousClose || meta.previousClose);
+    const change = Number.isFinite(prev) && prev !== 0 ? ((price - prev) / prev) * 100 : null;
+    const time = meta.regularMarketTime ? new Date(meta.regularMarketTime * 1000) : null;
+    const timeOk = time && !Number.isNaN(time.getTime());
+    return {
+      price,
+      change,
+      name: meta.longName || meta.shortName || '',
+      currency: meta.currency || '',
+      exchange: meta.fullExchangeName || meta.exchangeName || '',
+      timeText: timeOk ? time.toLocaleString(undefined, { hour: 'numeric', minute: '2-digit', month: 'short', day: 'numeric' }) : '',
+      time: timeOk ? time : null,
+      session: '',
+      source: 'Yahoo'
+    };
+  }
+
+  async function fetchSavedWatchlist() {
+    const rows = await loadJSON('data/watchlist.json');
+    const bySymbol = {};
+    (Array.isArray(rows) ? rows : []).forEach((row) => {
+      const price = Number(row.price);
+      const change = Number(row.change);
+      if (!row.symbol || !Number.isFinite(price)) return;
+      bySymbol[row.symbol] = {
+        price,
+        change: Number.isFinite(change) ? change : null,
+        name: 'Saved watchlist',
+        currency: row.symbol === 'PAAS.TO' ? 'CAD' : 'USD',
+        exchange: '',
+        timeText: '',
+        time: null,
+        session: '',
+        source: 'saved file'
+      };
+    });
+    return bySymbol;
+  }
+
+  function renderQuoteBook(book) {
+    QUOTE_BOOK.filter((q) => q.kind === 'market').forEach((q) => {
+      const el = $('mkt-' + q.key);
+      const row = book[q.cnbc];
+      if (!el) return;
+      const value = el.querySelector('.value');
+      const sub = el.querySelector('.sub');
+      if (!row) {
+        if (value) value.textContent = '--';
+        if (sub) { sub.textContent = 'unavailable'; sub.className = 'sub'; }
+        return;
+      }
+      if (value) value.textContent = formatPx(row.price);
+      if (sub) {
+        sub.textContent = formatPct(row.change);
+        sub.className = 'sub ' + clsFor(row.change);
+      }
+    });
+    const box = $('liveQuotes');
+    if (!box) return;
+    box.innerHTML = QUOTE_BOOK.filter((q) => q.kind === 'stock').map((q) => {
+      const row = book[q.cnbc];
+      const href = quoteHref(q.cnbc);
+      if (!row) {
+        return `<div class="watch-item"><div><a class="watch-symbol" href="${href}" target="_blank" rel="noopener noreferrer">${esc(q.label)}</a><div class="watch-change">Quote unavailable</div></div><div class="watch-price">--</div></div>`;
+      }
+      const cls = clsFor(row.change);
+      const prev = quotePrices[q.cnbc];
+      const flash = prev != null && prev !== row.price ? (row.price > prev ? ' flash-up' : ' flash-down') : '';
+      quotePrices[q.cnbc] = row.price;
+      const meta = [row.name, row.currency].filter(Boolean).join(' · ');
+      return `<div class="watch-item${flash}"><div><a class="watch-symbol" href="${href}" target="_blank" rel="noopener noreferrer">${esc(q.label)}</a><div class="watch-change">${esc(meta)}</div></div><div><div class="watch-price ${cls}">${formatPx(row.price)}</div><div class="watch-change ${cls}">${formatPct(row.change)}</div></div></div>`;
+    }).join('');
+  }
+
+  function paintQuoteStatus(book, sourceNote, saved, cnbcFailed) {
+    const asof = $('quoteAsOf');
+    if (!asof) return;
+    const any = QUOTE_BOOK.some((q) => book[q.cnbc]);
+    asof.dataset.loaded = any ? '1' : '';
+    if (!any) {
+      asof.textContent = 'Live quotes unavailable. CNBC and the Yahoo fallback did not respond.';
+      asof.className = 'quote-asof bad';
+      return;
+    }
+    const fetched = clockText(new Date(), false);
+    const liveRows = QUOTE_BOOK.map((q) => book[q.cnbc]).filter((row) => row && row.source !== 'saved file');
+    if (!liveRows.length && saved) {
+      asof.textContent = 'Live feed unreachable at ' + fetched + '. Showing data/watchlist.json. That file has no quote time.';
+      asof.className = 'quote-asof warn';
+      return;
+    }
+    const times = liveRows.map((row) => row.time).filter(Boolean).sort((a, b) => b - a);
+    const clock = times.length
+      ? clockText(times[0], true)
+      : (liveRows.map((row) => row.timeText).filter(Boolean)[0] || '');
+    const sessions = [...new Set(liveRows.map((row) => row.session).filter(Boolean))];
+    const session = sessions.length === 1 ? (SESSION_LABEL[sessions[0]] || sessions[0]) : (sessions.length ? 'mixed session' : '');
+    const savedNote = saved ? 'some symbols from saved watchlist' : '';
+    asof.textContent = [clock && ('As of ' + clock), 'fetched ' + fetched, sourceNote, session, savedNote].filter(Boolean).join(' · ');
+    asof.className = saved && cnbcFailed ? 'quote-asof warn' : 'quote-asof';
+  }
+
+  async function loadLiveQuotes() {
+    if (quoteBusy) return;
+    quoteBusy = true;
+    const asof = $('quoteAsOf');
+    if (asof && !asof.dataset.loaded) asof.textContent = 'Loading live quotes…';
+    try {
+      let sourceNote = 'CNBC';
+      let book = {};
+      let cnbcFailed = false;
+      try {
+        book = await fetchCnbcBook();
+      } catch (err) {
+        cnbcFailed = true;
+        book = {};
+      }
+      const missing = QUOTE_BOOK.filter((q) => !book[q.cnbc]);
+      if (missing.length) {
+        const yahooHits = await Promise.all(missing.map(async (q) => {
+          try { return [q.cnbc, await fetchYahooOne(q.yahoo)]; }
+          catch (e) { return [q.cnbc, null]; }
+        }));
+        let yahooCount = 0;
+        yahooHits.forEach(([sym, row]) => {
+          if (!row) return;
+          book[sym] = row;
+          yahooCount += 1;
+        });
+        if (yahooCount && cnbcFailed) sourceNote = 'Yahoo';
+        else if (yahooCount) sourceNote = 'CNBC + Yahoo';
+      }
+      let saved = false;
+      const stillMissing = QUOTE_BOOK.filter((q) => q.kind === 'stock' && !book[q.cnbc]);
+      if (stillMissing.length) {
+        try {
+          const fileBook = await fetchSavedWatchlist();
+          stillMissing.forEach((q) => {
+            if (!fileBook[q.cnbc]) return;
+            book[q.cnbc] = fileBook[q.cnbc];
+            saved = true;
+          });
+        } catch (e) { /* file missing: the rows stay unavailable */ }
+      }
+      renderQuoteBook(book);
+      paintQuoteStatus(book, sourceNote, saved, cnbcFailed);
+    } catch (err) {
+      if (asof) {
+        asof.textContent = 'Live quotes failed. ' + (err && err.name === 'AbortError' ? 'The feed timed out.' : 'Tap refresh.');
+        asof.className = 'quote-asof bad';
+      }
+      const box = $('liveQuotes');
+      if (box && box.querySelector('.skel')) box.innerHTML = '<div class="empty bad">Quotes did not load.</div>';
+    } finally {
+      quoteBusy = false;
+    }
+  }
+
+  function stopQuotePoll() {
+    if (quoteTimer) {
+      clearInterval(quoteTimer);
+      quoteTimer = null;
+    }
+  }
+
+  function activateTrading() {
+    loadLiveQuotes();
+    initAlpaca();
+    stopQuotePoll();
+    quoteTimer = setInterval(loadLiveQuotes, 60000);
+  }
+
   function initAlpaca() {
-    console.log('[Trade] initAlpaca called, hasCreds:', hasTradeCreds());
     if (!hasTradeCreds()) {
-      showTradeStatus('Add Alpaca Paper API keys in Setup (below). Free at alpaca.markets', 'warn');
+      if (!demoAccount) showTradeStatus('Paper account is not connected. Live quotes above do not need keys.', '');
       return false;
     }
-    console.log('[Trade] Credentials found, loading module...');
+    demoAccount = false;
     if (!alpaca) {
-      showTradeStatus('Loading trading module…', '');
-      // Dynamic import of the client with error handling
+      showTradeStatus('Loading paper account…', '');
       const script = document.createElement('script');
-      script.src = 'trading/alpaca-client.js';
+      script.src = 'trading/alpaca-client.js?v=13';
       let loaded = false;
       const timeout = setTimeout(() => {
-        if (!loaded) {
-          console.log('[Trade] Script load timeout, using fallback');
-          showTradeStatus('Loading fallback…', '');
-          loadFallbackClient();
-        }
+        if (!loaded) loadFallbackClient();
       }, 8000);
       script.onload = () => {
         loaded = true;
         clearTimeout(timeout);
-        console.log('[Trade] Script loaded, initializing AlpacaClient');
         try {
           alpaca = new window.AlpacaClient(getTradeKey(), getTradeSecret(), true);
-          console.log('[Trade] AlpacaClient created, loading trading data');
           loadTrading();
         } catch (e) {
-          console.error('[Trade] AlpacaClient init error', e);
           loadFallbackClient();
         }
       };
       script.onerror = () => {
         loaded = true;
         clearTimeout(timeout);
-        console.error('[Trade] Script load failed (network)');
         loadFallbackClient();
       };
       document.head.appendChild(script);
     } else {
-      console.log('[Trade] Alpaca already initialized, reloading');
       loadTrading();
     }
     return true;
   }
 
   function loadFallbackClient() {
-    // Inline fallback AlpacaClient if script load fails
     window.AlpacaClient = class AlpacaClient {
       constructor(apiKey, secretKey, paper = true) {
         this.base = paper ? 'https://paper-api.alpaca.markets' : 'https://api.alpaca.markets';
@@ -1660,103 +1993,92 @@
       }
       async request(method, path, body) {
         const res = await fetch(this.base + path, { method, headers: this.headers, body: body ? JSON.stringify(body) : undefined });
-        if (!res.ok) throw new Error(`${res.status} ${await res.text()}`);
+        if (!res.ok) throw new Error(res.status + ' ' + (await res.text()).replace(/<[^>]+>/g, ' ').replace(/\s+/g, ' ').trim().slice(0, 180));
         return res.json();
       }
       async dataRequest(method, path, body) {
         const res = await fetch(this.dataBase + path, { method, headers: this.headers, body: body ? JSON.stringify(body) : undefined });
-        if (!res.ok) throw new Error(`${res.status} ${await res.text()}`);
+        if (!res.ok) throw new Error(res.status + ' ' + (await res.text()).replace(/<[^>]+>/g, ' ').replace(/\s+/g, ' ').trim().slice(0, 180));
         return res.json();
       }
       getAccount() { return this.request('GET', '/v2/account'); }
       getPositions() { return this.request('GET', '/v2/positions'); }
-      getOrders(status = 'open') { return this.request('GET', `/v2/orders?status=${status}&limit=50`); }
+      getOrders(status = 'open') { return this.request('GET', '/v2/orders?status=' + status + '&limit=50'); }
       placeOrder(order) { return this.request('POST', '/v2/orders', order); }
-      cancelOrder(id) { return this.request('DELETE', `/v2/orders/${id}`); }
+      cancelOrder(id) { return this.request('DELETE', '/v2/orders/' + id); }
       cancelAllOrders() { return this.request('DELETE', '/v2/orders'); }
-      getLatestQuotes(symbols) { const sym = symbols.join(','); return this.dataRequest('GET', `/v2/stocks/quotes/latest?symbols=${sym}`); }
-      getLatestBars(symbols, timeframe = '1Min') { const sym = symbols.join(','); return this.dataRequest('GET', `/v2/stocks/bars/latest?symbols=${sym}&timeframe=${timeframe}`); }
-      getBars(symbol, timeframe, start, end, limit = 100) {
-        const params = new URLSearchParams({ timeframe, limit: String(limit) });
-        if (start) params.set('start', start);
-        if (end) params.set('end', end);
-        return this.dataRequest('GET', `/v2/stocks/${symbol}/bars?${params}`);
+      getLatestQuotes(symbols) {
+        const params = new URLSearchParams({ symbols: symbols.join(','), feed: 'iex' });
+        return this.dataRequest('GET', '/v2/stocks/quotes/latest?' + params);
       }
-      connectStream(onMessage, onOpen, onClose) {
-        const ws = new WebSocket('wss://paper-api.alpaca.markets/stream');
-        ws.onopen = () => { ws.send(JSON.stringify({ action: 'auth', key: this.headers['APCA-API-KEY-ID'], secret: this.headers['APCA-API-SECRET-KEY'] })); if (onOpen) onOpen(); };
-        ws.onmessage = (e) => { try { onMessage(JSON.parse(e.data)); } catch {}; };
-        ws.onclose = () => { if (onClose) onClose(); };
-        return ws;
-      }
-      subscribe(ws, channels) { ws.send(JSON.stringify({ action: 'subscribe', ...channels })); }
     };
     alpaca = new window.AlpacaClient(getTradeKey(), getTradeSecret(), true);
     loadTrading();
   }
 
   async function loadTrading() {
-    console.log('[Trade] loadTrading called, alpaca:', !!alpaca);
     if (!alpaca) return;
     try {
       showTradeStatus('', '');
-      console.log('[Trade] Fetching account, positions, orders...');
       const [account, positions, orders] = await Promise.all([
         alpaca.getAccount(),
         alpaca.getPositions(),
         alpaca.getOrders('open')
       ]);
-      console.log('[Trade] Data received:', { account: !!account, positions: positions?.length, orders: orders?.length });
       renderAccount(account);
       renderPositions(positions);
       renderOrders(orders);
-      // WebSocket for real-time quotes
-      console.log('[Trade] Connecting WebSocket stream...');
-      tradeWs = alpaca.connectStream(
-        (msg) => { console.log('[Trade] WS msg:', msg); },
-        () => { console.log('[Trade] WS connected'); },
-        () => { console.log('[Trade] WS closed'); }
-      );
     } catch (e) {
-      console.error('[Trade] loadTrading error', e);
-      showTradeStatus('Failed to load: ' + e.message, 'bad');
+      showTradeStatus('Paper account did not load. ' + e.message, 'bad');
     }
   }
 
   function renderAccount(a) {
-    $('acctCash').textContent = '$' + Number(a.cash).toLocaleString(undefined, {maximumFractionDigits:2});
-    $('acctBP').textContent = '$' + Number(a.buying_power).toLocaleString(undefined, {maximumFractionDigits:2});
-    $('acctPortfolio').textContent = '$' + Number(a.portfolio_value).toLocaleString(undefined, {maximumFractionDigits:2});
-    const pnl = Number(a.equity) - Number(a.last_equity);
+    $('acctCash').textContent = formatMoney(Number(a.cash));
+    $('acctBP').textContent = formatMoney(Number(a.buying_power));
+    $('acctPortfolio').textContent = formatMoney(Number(a.portfolio_value));
+    const equity = Number(a.equity);
+    const last = Number(a.last_equity);
+    const pnl = Number.isFinite(equity) && Number.isFinite(last) ? equity - last : NaN;
     const pnlEl = $('acctPnL');
-    pnlEl.textContent = (pnl >= 0 ? '+' : '') + '$' + pnl.toLocaleString(undefined, {maximumFractionDigits:2});
-    pnlEl.className = 'value ' + (pnl >= 0 ? 'up' : 'down');
+    pnlEl.textContent = formatMoney(pnl, true);
+    pnlEl.className = 'value ' + clsFor(pnl);
   }
 
   function renderPositions(positions) {
     const el = $('positions');
-    if (!positions.length) { el.innerHTML = '<div class="empty">No positions</div>'; return; }
-    el.innerHTML = positions.map(p => {
-      const cls = Number(p.unrealized_pl) >= 0 ? 'up' : 'down';
-      return `<div class="watch-item">
-        <div><div class="watch-symbol">${p.symbol}</div><div class="watch-change ${cls}">${Number(p.unrealized_plpc).toFixed(2)}%</div></div>
-        <div class="watch-price ${cls}">${Number(p.qty)} × $${Number(p.current_price).toFixed(2)} = $${Number(p.market_value).toFixed(2)}</div>
-      </div>`;
+    if (!positions || !positions.length) {
+      el.innerHTML = '<div class="empty">No paper positions.</div>';
+      return;
+    }
+    el.innerHTML = positions.map((p) => {
+      const pl = Number(p.unrealized_pl);
+      const pct = Number(p.unrealized_plpc);
+      const pctPoints = Number.isFinite(pct) ? pct * 100 : null;
+      const cls = clsFor(Number.isFinite(pl) ? pl : pctPoints);
+      const qty = Number(p.qty);
+      const px = Number(p.current_price);
+      const mv = Number(p.market_value);
+      const line = (Number.isFinite(qty) ? String(qty) : '--')
+        + ' × ' + formatMoney(px)
+        + ' = ' + formatMoney(mv);
+      return `<div class="watch-item"><div><div class="watch-symbol">${esc(p.symbol)}</div><div class="watch-change ${cls}">${formatPct(pctPoints)}</div></div><div class="watch-price ${cls}">${esc(line)}</div></div>`;
     }).join('');
   }
 
   function renderOrders(orders) {
     const el = $('openOrders');
-    if (!orders.length) { el.innerHTML = '<div class="empty">No open orders</div>'; return; }
-    el.innerHTML = orders.map(o => `
-      <div class="watch-item">
-        <div><div class="watch-symbol">${o.symbol} ${o.side.toUpperCase()} ${o.type.toUpperCase()}</div>
-        <div class="watch-change">${o.filled_qty ? 'Filled ' + o.filled_qty + '/' + o.qty : 'Open'}</div></div>
-        <div class="watch-price">${o.limit_price ? '$' + Number(o.limit_price).toFixed(2) : 'Market'}</div>
-      </div>`).join('');
+    if (!orders || !orders.length) {
+      el.innerHTML = '<div class="empty">No open paper orders.</div>';
+      return;
+    }
+    el.innerHTML = orders.map((o) => {
+      const limit = Number(o.limit_price);
+      const filled = o.filled_qty ? ('Filled ' + o.filled_qty + '/' + o.qty) : 'Open';
+      return `<div class="watch-item"><div><div class="watch-symbol">${esc(o.symbol)} ${esc(String(o.side || '').toUpperCase())} ${esc(String(o.type || '').toUpperCase())}</div><div class="watch-change">${esc(filled)}</div></div><div class="watch-price">${Number.isFinite(limit) ? formatMoney(limit) : 'Market'}</div></div>`;
+    }).join('');
   }
 
-  // Setup form for Alpaca keys
   function openTradeSetup() {
     const key = prompt('Alpaca Paper API Key ID:');
     if (!key) return;
@@ -1764,94 +2086,93 @@
     if (!secret) return;
     localStorage.setItem(TRADING_KEY, key.trim());
     localStorage.setItem(TRADING_SECRET, secret.trim());
+    alpaca = null;
+    demoAccount = false;
     initAlpaca();
   }
 
-  // Demo mode - populate with mock data
   function loadDemoData() {
-    console.log('[Trade] Loading demo data');
-    showTradeStatus('Demo mode — simulated data', 'warn');
-    
-    // Mock account
-    const mockAccount = {
+    demoAccount = true;
+    showTradeStatus('Demo account. Cash, positions and orders below are simulated. Quotes above stay live.', 'warn');
+    renderAccount({
       cash: '43210.55',
       buying_power: '86421.10',
       portfolio_value: '125000.00',
       equity: '125000.00',
       last_equity: '123500.00'
-    };
-    renderAccount(mockAccount);
-    
-    // Mock positions
-    const mockPositions = [
-      { symbol: 'SLV', qty: '100', current_price: '37.88', market_value: '3788.00', unrealized_pl: '-125.00', unrealized_plpc: '-3.19' },
-      { symbol: 'SPCX', qty: '50', current_price: '149.52', market_value: '7476.00', unrealized_pl: '+234.50', unrealized_plpc: '+3.24' },
-      { symbol: 'RUM', qty: '500', current_price: '4.09', market_value: '2045.00', unrealized_pl: '-89.00', unrealized_plpc: '-4.17' },
-      { symbol: 'AAPL', qty: '20', current_price: '185.42', market_value: '3708.40', unrealized_pl: '+156.80', unrealized_plpc: '+4.42' }
-    ];
-    renderPositions(mockPositions);
-    
-    // Mock orders
-    const mockOrders = [
+    });
+    renderPositions([
+      { symbol: 'SLV', qty: '100', current_price: '38.17', market_value: '3817.00', unrealized_pl: '-125.00', unrealized_plpc: '-0.0319' },
+      { symbol: 'SPCX', qty: '50', current_price: '148.24', market_value: '7412.00', unrealized_pl: '234.50', unrealized_plpc: '0.0324' },
+      { symbol: 'RUM', qty: '500', current_price: '4.27', market_value: '2135.00', unrealized_pl: '-89.00', unrealized_plpc: '-0.0417' },
+      { symbol: 'AAPL', qty: '20', current_price: '185.42', market_value: '3708.40', unrealized_pl: '156.80', unrealized_plpc: '0.0442' }
+    ]);
+    renderOrders([
       { symbol: 'TSLA', side: 'buy', type: 'limit', qty: '10', filled_qty: '0', limit_price: '240.00' },
       { symbol: 'NVDA', side: 'sell', type: 'market', qty: '5', filled_qty: '5', limit_price: null }
-    ];
-    renderOrders(mockOrders);
-    
-    // Update button state
-    const demoBtn = $('tradeDemo');
-    if (demoBtn) {
-      demoBtn.textContent = 'Demo Loaded ✓';
-      demoBtn.disabled = true;
-      demoBtn.style.opacity = '0.6';
-    }
+    ]);
   }
 
-  // Quick order
   if ($('tradeSetup')) $('tradeSetup').addEventListener('click', openTradeSetup);
   if ($('tradeDemo')) $('tradeDemo').addEventListener('click', loadDemoData);
+  if ($('quoteRefresh')) $('quoteRefresh').addEventListener('click', loadLiveQuotes);
   if ($('placeOrder')) $('placeOrder').addEventListener('click', async () => {
-      if (!alpaca) { initAlpaca(); return; }
-      const msg = $('orderMsg');
-      msg.textContent = 'Placing...';
+    const msg = $('orderMsg');
+    if (!hasTradeCreds()) {
+      msg.textContent = 'Add Alpaca paper keys first.';
+      msg.className = 'down';
+      return;
+    }
+    if (!alpaca) {
+      msg.textContent = 'Connecting to Alpaca…';
       msg.className = '';
-      try {
-        const symbol = $('orderSymbol').value;
-        const side = $('orderSide').value;
-        const type = $('orderType').value;
-        const qty = Number($('orderQty').value);
-        const limit = type === 'limit' ? Number($('orderLimit').value) : undefined;
-        if (!symbol || !qty) throw new Error('Symbol and qty required');
-        const order = { symbol, side, type, qty: String(qty), time_in_force: 'day' };
-        if (limit) order.limit_price = String(limit);
-        await alpaca.placeOrder(order);
-        msg.textContent = 'Order placed!';
-        msg.className = 'up';
-        loadTrading();
-      } catch (e) {
-        msg.textContent = 'Error: ' + e.message;
-        msg.className = 'down';
-      }
-    });
-    $('orderType').addEventListener('change', () => {
-      $('orderLimit').style.display = $('orderType').value === 'limit' ? 'block' : 'none';
-    });
+      initAlpaca();
+      return;
+    }
+    msg.textContent = 'Placing...';
+    msg.className = '';
+    try {
+      const symbol = $('orderSymbol').value;
+      const side = $('orderSide').value;
+      const type = $('orderType').value;
+      const qty = Number($('orderQty').value);
+      const limit = type === 'limit' ? Number($('orderLimit').value) : undefined;
+      if (!symbol || !qty) throw new Error('Symbol and qty required');
+      const order = { symbol, side, type, qty: String(qty), time_in_force: 'day' };
+      if (limit) order.limit_price = String(limit);
+      await alpaca.placeOrder(order);
+      msg.textContent = 'Order placed.';
+      msg.className = 'up';
+      loadTrading();
+    } catch (e) {
+      msg.textContent = 'Error: ' + e.message;
+      msg.className = 'down';
+    }
+  });
+  if ($('orderType')) $('orderType').addEventListener('change', () => {
+    $('orderLimit').style.display = $('orderType').value === 'limit' ? 'block' : 'none';
+  });
 
-  // Initialize trading when pane becomes active
-  const origSwitchPane = switchPane;
-  window.switchPane = function(id, silent) {
-    origSwitchPane(id, silent);
-    if (id === 'pane-trading') initAlpaca();
-  };
-
-  // Populate symbol dropdown from watchlist
   function populateTradeSymbols() {
     const sel = $('orderSymbol');
     if (!sel) return;
-    const watchSymbols = ['SLV', 'SPCX', 'RUM', 'PAAS', 'AAPL', 'TSLA', 'NVDA', 'MSFT', 'GOOGL', 'AMZN'];
-    sel.innerHTML = watchSymbols.map(s => `<option value="${s}">${s}</option>`).join('');
+    const symbols = [
+      ['SLV', 'SLV'],
+      ['SPCX', 'SPCX'],
+      ['RUM', 'RUM'],
+      ['PAAS', 'PAAS (NYSE)'],
+      ['AAPL', 'AAPL'],
+      ['TSLA', 'TSLA'],
+      ['NVDA', 'NVDA'],
+      ['MSFT', 'MSFT'],
+      ['GOOGL', 'GOOGL'],
+      ['AMZN', 'AMZN']
+    ];
+    sel.innerHTML = symbols.map(([value, label]) => `<option value="${esc(value)}">${esc(label)}</option>`).join('');
   }
   populateTradeSymbols();
+  tradingReady = true;
+  if ($('pane-trading') && $('pane-trading').classList.contains('active')) activateTrading();
 </script>
 </body>
 </html>
