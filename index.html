@@ -917,6 +917,7 @@
       <div id="tradeStatus" class="empty hidden"></div>
       <button type="button" class="hud-btn" id="tradeSetup" style="margin-bottom:12px">Setup Alpaca Keys</button>
       <button type="button" class="hud-btn" id="tradeDemo" style="margin-bottom:12px;margin-left:8px">Load Demo Data</button>
+      <button type="button" class="hud-btn" id="rumSimBtn" style="margin-bottom:12px;margin-left:8px">Simulate RUM Fluctuation</button>
       <section class="svc-card" id="tradeAccount">
         <div class="svc-head"><h3>Account</h3></div>
         <div class="tiles" style="margin-top:8px">
@@ -1783,13 +1784,13 @@
     renderAccount(mockAccount);
     
     // Mock positions
-    const mockPositions = [
+    demoPositions = [
       { symbol: 'SLV', qty: '100', current_price: '37.88', market_value: '3788.00', unrealized_pl: '-125.00', unrealized_plpc: '-3.19' },
       { symbol: 'SPCX', qty: '50', current_price: '149.52', market_value: '7476.00', unrealized_pl: '+234.50', unrealized_plpc: '+3.24' },
       { symbol: 'RUM', qty: '500', current_price: '4.09', market_value: '2045.00', unrealized_pl: '-89.00', unrealized_plpc: '-4.17' },
       { symbol: 'AAPL', qty: '20', current_price: '185.42', market_value: '3708.40', unrealized_pl: '+156.80', unrealized_plpc: '+4.42' }
     ];
-    renderPositions(mockPositions);
+    renderPositions(demoPositions);
     
     // Mock orders
     const mockOrders = [
@@ -1807,9 +1808,76 @@
     }
   }
 
+  // RUM fluctuation simulator
+  let rumSimInterval = null;
+  let demoPositions = null;
+
+  function simulateRUMFluctuation() {
+    if (!demoPositions) return;
+    const rum = demoPositions.find(p => p.symbol === 'RUM');
+    if (!rum) return;
+    
+    // Random walk: -5% to +5% per tick
+    const changePct = (Math.random() - 0.5) * 0.10;
+    const oldPrice = Number(rum.current_price);
+    const newPrice = Math.max(0.01, oldPrice * (1 + changePct));
+    const qty = Number(rum.qty);
+    const avgCost = (oldPrice * qty - Number(rum.unrealized_pl)) / qty;
+    const newPL = (newPrice - avgCost) * qty;
+    const newPLPct = ((newPrice - avgCost) / avgCost) * 100;
+    
+    rum.current_price = newPrice.toFixed(2);
+    rum.market_value = (newPrice * qty).toFixed(2);
+    rum.unrealized_pl = newPL.toFixed(2);
+    rum.unrealized_plpc = newPLPct.toFixed(2);
+    
+    // Update portfolio value and P&L
+    const totalPortfolio = demoPositions.reduce((sum, p) => sum + Number(p.market_value), 0);
+    const totalPL = demoPositions.reduce((sum, p) => sum + Number(p.unrealized_pl), 0);
+    
+    // Update account display
+    document.getElementById('acctPortfolio').textContent = '$' + totalPortfolio.toLocaleString(undefined, {maximumFractionDigits:2});
+    const pnlEl = document.getElementById('acctPnL');
+    pnlEl.textContent = (totalPL >= 0 ? '+' : '') + '$' + totalPL.toLocaleString(undefined, {maximumFractionDigits:2});
+    pnlEl.className = 'value ' + (totalPL >= 0 ? 'up' : 'down');
+    
+    // Re-render positions
+    renderPositions(demoPositions);
+  }
+
+  function startRUMSimulation() {
+    if (rumSimInterval) return;
+    const btn = $('rumSimBtn');
+    if (btn) {
+      btn.textContent = 'Stop RUM Simulation';
+      btn.classList.add('down');
+    }
+    showTradeStatus('RUM simulation running — prices fluctuating every 2s', 'warn');
+    rumSimInterval = setInterval(simulateRUMFluctuation, 2000);
+  }
+
+  function stopRUMSimulation() {
+    if (rumSimInterval) {
+      clearInterval(rumSimInterval);
+      rumSimInterval = null;
+    }
+    const btn = $('rumSimBtn');
+    if (btn) {
+      btn.textContent = 'Simulate RUM Fluctuation';
+      btn.classList.remove('down');
+    }
+    showTradeStatus('RUM simulation stopped', 'warn');
+  }
+
+  function toggleRUMSimulation() {
+    if (rumSimInterval) stopRUMSimulation();
+    else startRUMSimulation();
+  }
+
   // Quick order
   if ($('tradeSetup')) $('tradeSetup').addEventListener('click', openTradeSetup);
   if ($('tradeDemo')) $('tradeDemo').addEventListener('click', loadDemoData);
+  if ($('rumSimBtn')) $('rumSimBtn').addEventListener('click', toggleRUMSimulation);
   if ($('placeOrder')) $('placeOrder').addEventListener('click', async () => {
       if (!alpaca) { initAlpaca(); return; }
       const msg = $('orderMsg');
