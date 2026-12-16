@@ -9,7 +9,7 @@
  *
  * Bump CACHE whenever a shell file changes, or phones keep the old build.
  */
-const CACHE = 'wilson-jarvis-v9';
+const CACHE = 'wilson-jarvis-v10';
 
 const SHELL = [
   './',
@@ -61,6 +61,13 @@ self.addEventListener('fetch', (event) => {
 
   if (req.method !== 'GET') return;
   if (url.origin !== self.location.origin) return;
+
+  // Version check: if index.html requests with ?v=, bypass cache entirely
+  if (url.pathname === '/' || url.pathname === '/index.html') {
+    if (url.searchParams.has('v')) {
+      return; // let network handle it
+    }
+  }
 
   if (url.pathname.includes('/data/')) {
     event.respondWith((async () => {
