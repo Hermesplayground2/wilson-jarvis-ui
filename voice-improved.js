@@ -782,6 +782,8 @@
   const controller = new VoiceController();
   controller.bind();
 
+  window.voiceController = controller;
+
   window.WilsonVoice = {
     startCall: () => controller.startCall(),
     endCall: () => controller.endCall(),

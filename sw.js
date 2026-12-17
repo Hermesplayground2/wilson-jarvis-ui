@@ -9,7 +9,7 @@
  *
  * Bump CACHE whenever a shell file changes, or phones keep the old build.
  */
-const CACHE = 'wilson-jarvis-v11';
+const CACHE = 'wilson-jarvis-v12';
 
 const SHELL = [
   './',
