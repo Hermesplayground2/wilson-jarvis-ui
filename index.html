@@ -16,7 +16,7 @@
 <script>
   // Auto-reload if service worker cache is stale
   (function() {
-    const VERSION = '10';
+    const VERSION = '11';
     try {
       const stored = localStorage.getItem('wilson.version');
       if (stored !== VERSION) {
@@ -506,6 +506,53 @@
     text-transform: uppercase;
   }
   #pane-call.live .call-end { display: block; }
+  .call-url {
+    display: flex;
+    gap: 8px;
+    align-items: center;
+    margin-top: 8px;
+  }
+  .call-url input {
+    flex: 1;
+    min-width: 0;
+    min-height: 48px;
+    padding: 10px 12px;
+    background: var(--panel);
+    color: #c8e6ff;
+    border: 1px solid var(--line);
+    border-radius: 10px;
+    font-family: inherit;
+    font-size: 15px;
+    font-weight: 700;
+  }
+  .call-url input:focus {
+    border-color: var(--accent);
+    outline: none;
+    box-shadow: 0 0 0 2px rgba(123, 226, 255, 0.12);
+  }
+  .call-url input::placeholder { color: var(--mid); opacity: 1; }
+  .call-url button {
+    min-height: 48px;
+    padding: 0 14px;
+    background: var(--panel);
+    color: var(--accent);
+    border: 1px solid var(--line);
+    border-radius: 10px;
+    font-family: inherit;
+    font-size: 15px;
+    font-weight: 700;
+    touch-action: manipulation;
+  }
+  .call-url-msg, .call-key-hint {
+    margin: 4px 2px 0;
+    font-size: 14px;
+    font-weight: 700;
+    line-height: 1.35;
+    color: #c8e6ff;
+  }
+  .call-url-msg:empty { display: none; }
+  .call-url-msg.ok { color: var(--up); }
+  .call-key-hint { color: var(--accent); }
   .call-hint {
     margin: 8px 2px;
     font-size: 16px;
@@ -901,6 +948,12 @@
         <div id="callBot" class="call-bot">Voice</div>
         <button type="button" id="callSetupBtn" class="call-setup">Setup</button>
       </div>
+      <div class="call-url">
+        <input id="callUrlInline" type="url" inputmode="url" autocapitalize="none" autocomplete="off" spellcheck="false" enterkeyhint="done" placeholder="https://your-tunnel.example" aria-label="Voice server URL">
+        <button type="button" id="callUrlSave">Save</button>
+      </div>
+      <div id="callUrlMsg" class="call-url-msg" role="status"></div>
+      <p id="callKeyHint" class="call-key-hint"></p>
       <button type="button" id="callOrb" class="call-orb idle" aria-label="Start call">Start</button>
       <div id="callState" class="call-state idle" aria-live="polite">TAP TO START</div>
       <div class="call-bots">
@@ -978,7 +1031,7 @@
       <input id="callUrl" type="url" inputmode="url" autocapitalize="none" autocomplete="off" spellcheck="false" placeholder="https://your-tunnel.example">
       <label for="callTopic">ntfy topic</label>
       <input id="callTopic" type="text" autocapitalize="none" autocomplete="off" spellcheck="false" placeholder="topic name">
-      <p class="call-sheet-help">One-time link, then this sheet: index.html#pane-call&amp;k=…&amp;u=…&amp;t=… The key is saved on this phone and stripped from the address bar. It is never put in the repo.</p>
+      <p class="call-sheet-help">The server URL is also on the Voice tab, because a tunnel address changes whenever it restarts. One-time link: index.html#pane-call&amp;k=…&amp;u=…&amp;t=… The key is saved on this phone and stripped from the address bar. It is never put in the repo.</p>
       <div class="call-sheet-actions">
         <button type="submit" id="callSaveBtn">Save</button>
         <button type="button" id="callPingBtn">Test connection</button>
@@ -1011,7 +1064,7 @@
   </div>
 </div>
 
-<script src="voice.js"></script>
+<script src="voice-improved.js"></script>
 <script src="cloud.js"></script>
 <script>
   const $ = (id) => document.getElementById(id);
@@ -1261,7 +1314,7 @@
       p.classList.toggle('leaving', false);
     });
     document.querySelectorAll('.nav-btn').forEach(b => b.classList.toggle('active', b.dataset.pane === id));
-    // Leave a setup fragment (#pane-call&k=…) alone so voice.js can save it
+    // Leave a setup fragment (#pane-call&k=…) alone so voice-improved.js can save it
     // and strip it. After that, the hash is only the pane id.
     const hash = location.hash || '';
     const setupStillThere = /(^#|&)(k|u|t)=/.test(hash);
@@ -1571,7 +1624,7 @@
     return hashBody.split('&')[0].split('=')[0];
   }
   // A warm app (home-screen shortcut, or a hash-only navigation) must still
-  // open the named pane. Setup fragments stay with voice.js.
+  // open the named pane. Setup fragments stay with voice-improved.js.
   window.addEventListener('hashchange', () => {
     const id = paneFromHash();
     if (id && $(id)) switchPane(id, true);
