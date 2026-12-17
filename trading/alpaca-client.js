@@ -26,7 +26,10 @@ class AlpacaClient {
       headers: this.headers,
       body: body ? JSON.stringify(body) : undefined
     });
-    if (!res.ok) throw new Error(`${res.status} ${await res.text()}`);
+    if (!res.ok) {
+      const text = await res.text();
+      throw new Error(`${res.status} ${text.replace(/<[^>]+>/g, ' ').replace(/\s+/g, ' ').trim().slice(0, 180)}`);
+    }
     return res.json();
   }
 
@@ -40,14 +43,15 @@ class AlpacaClient {
   cancelOrder(id) { return this.request('DELETE', `/v2/orders/${id}`); }
   cancelAllOrders() { return this.request('DELETE', '/v2/orders'); }
 
-  // Market data
+  // Market data. Free paper keys are IEX; omitting feed asks for SIP and 403s.
+  // These calls still need a key. The Trading pane quotes come from CNBC, not here.
   getLatestQuotes(symbols) {
-    const sym = symbols.join(',');
-    return this.dataRequest('GET', `/v2/stocks/quotes/latest?symbols=${sym}`);
+    const params = new URLSearchParams({ symbols: symbols.join(','), feed: 'iex' });
+    return this.dataRequest('GET', '/v2/stocks/quotes/latest?' + params);
   }
   getLatestBars(symbols, timeframe = '1Min') {
-    const sym = symbols.join(',');
-    return this.dataRequest('GET', `/v2/stocks/bars/latest?symbols=${sym}&timeframe=${timeframe}`);
+    const params = new URLSearchParams({ symbols: symbols.join(','), timeframe, feed: 'iex' });
+    return this.dataRequest('GET', '/v2/stocks/bars/latest?' + params);
   }
   getBars(symbol, timeframe, start, end, limit = 100) {
     const params = new URLSearchParams({ timeframe, limit: String(limit) });
@@ -56,7 +60,9 @@ class AlpacaClient {
     return this.dataRequest('GET', `/v2/stocks/${symbol}/bars?${params}`);
   }
 
-  // WebSocket streaming
+  // Trade-update socket (account events). This is not a quote feed.
+  // Public quotes use CNBC. Market-data streaming, if a key is added later, is
+  // wss://stream.data.alpaca.markets/v2/iex — not this URL.
   connectStream(onMessage, onOpen, onClose) {
     const ws = new WebSocket('wss://paper-api.alpaca.markets/stream');
     ws.onopen = () => {

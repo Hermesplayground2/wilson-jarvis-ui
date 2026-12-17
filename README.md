@@ -22,5 +22,13 @@ The same three fields are under Voice → Setup, with Test connection. When a re
 
 The Cloud tab is the Nextcloud library on the home PC. It uses the same phone key and server URL as Voice. Status, folders, uploads, and new folders go through `/api/cloud/*`. A download is fetched in the page and saved as a file, because `X-Jarvis-Key` cannot be sent from a plain link. Uploads land in the open folder (50 MB max). If that name is already there, the phone asks before replacing it. There is no delete control.
 
-GitHub Pages serves the default branch. Merging there publishes the page. Reopen the home-screen icon once so the new service worker (`wilson-jarvis-v7`) replaces the old cache.
+## Trading
+
+The Trading tab loads live quotes in the browser. Prices for SLV, PAAS.TO, SPCX and RUM, plus the S&P 500, Nasdaq Composite and VIX, come from the public CNBC quote endpoint, which allows cross-origin reads. If that feed is down, the page tries Yahoo's chart endpoint through `https://proxy.cors.dev/` (no key). If both are unreachable, the four watchlist names fall back to `data/watchlist.json` and the timestamp says the file has no quote time.
+
+That JSON file is the Home watchlist. `scripts/jarvis_ui_refresh.py` (and `scripts/fetch_prices.py`) on the PC rewrite it and can push to this repo. The Trading tab does not wait on that script. No PC-side change is required for the live tape.
+
+Alpaca paper trading is optional. Keys stay in the phone's local storage and are never committed. The signup link is `https://app.alpaca.markets/signup`. Account, positions and orders are the only calls that need those keys. Public quotes do not.
+
+GitHub Pages serves the default branch. Merging there publishes the page. Reopen the home-screen icon once so the new service worker (`wilson-jarvis-v14`) replaces the old cache.
 
