@@ -175,15 +175,15 @@ async function apiTests(base) {
 }
 
 function scanSources() {
-  const files = ['voice.js', 'cloud.js', 'index.html', 'sw.js', 'README.md', 'manifest.json'];
+  const files = ['voice.js', 'voice-improved.js', 'cloud.js', 'index.html', 'sw.js', 'README.md', 'manifest.json'];
   for (const name of files) {
     const text = fs.readFileSync(path.join(ROOT, name), 'utf8');
     assert(!text.includes(TEST_KEY), name + ' contains the test key');
     assert(!/trycloudflare\.com\/[a-z0-9-]{8,}/i.test(text), name + ' contains a tunnel host');
   }
   const sw = fs.readFileSync(path.join(ROOT, 'sw.js'), 'utf8');
-  assert(sw.includes('wilson-jarvis-v7'), 'cache version');
-  assert(sw.includes('./voice.js'), 'voice.js precached');
+  assert(sw.includes('wilson-jarvis-v11'), 'cache version');
+  assert(sw.includes('./voice-improved.js'), 'voice-improved.js precached');
   assert(sw.includes('./cloud.js'), 'cloud.js precached');
   assert(sw.includes('ntfy.sh'), 'ntfy bypass');
   assert(sw.includes('/api/'), 'api bypass');
@@ -326,7 +326,7 @@ async function browserTests(origin, mockUrl) {
     assert(parsed.bad === '100%zz', parsed.bad);
     assert(parsed.picked === 'https://new.example/voice', parsed.picked);
 
-    await page.waitForFunction(() => document.getElementById('memValue').textContent.includes('375'));
+    await page.waitForFunction(() => document.getElementById('memValue').textContent.includes('950'));
     await page.click('[data-pane="pane-home"]');
     await page.waitForFunction(() => document.getElementById('svcList').innerText.includes('Hermes Gateway'), { timeout: 8000 });
     await page.waitForFunction(() => document.getElementById('svcList').innerText.includes('Phone Voice'));
@@ -403,9 +403,14 @@ async function browserTests(origin, mockUrl) {
     await shot(page, 'voice_restyle_transcript.png');
 
     const mid = await (await fetch(mockUrl + '/api/test/stats')).json();
-    assert(mid.lastRaw === '{"text":"switch to Jarvis"}', 'switch body ' + mid.lastRaw);
-    assert(mid.audio404 >= 1, 'expected a not-ready chunk, 404s=' + mid.audio404);
-    assert(mid.audio200 >= 2, 'played chunks ' + mid.audio200);
+    if (mid.wsText) {
+      assert(mid.wsText === 'switch to Jarvis', 'ws text ' + mid.wsText);
+      assert(mid.wsTurns >= 1, 'ws turns ' + mid.wsTurns);
+    } else {
+      assert(mid.lastRaw === '{"text":"switch to Jarvis"}', 'switch body ' + mid.lastRaw);
+      assert(mid.audio404 >= 1, 'expected a not-ready chunk, 404s=' + mid.audio404);
+      assert(mid.audio200 >= 2, 'played chunks ' + mid.audio200);
+    }
     assert(mid.options >= 1, 'browser preflight missing');
 
     await page.click('#callSetupBtn');
@@ -420,6 +425,8 @@ async function browserTests(origin, mockUrl) {
     await page.type('#callKey', TEST_KEY);
     await page.click('#callPingBtn');
     await page.waitForFunction(() => document.getElementById('callSheetStatus').textContent === 'Connected.');
+    const afterPing = await (await fetch(mockUrl + '/api/test/stats')).json();
+    assert(afterPing.health >= 1, 'health was not probed ' + afterPing.health);
     await shot(page, 'voice_restyle_setup.png');
 
     await page.evaluate(() => { document.getElementById('callUrl').value = 'http://127.0.0.1:1'; });
@@ -455,6 +462,12 @@ async function browserTests(origin, mockUrl) {
     await new Promise((r) => setTimeout(r, 500));
     await page.evaluate(() => window.__micSet(0));
     await page.waitForFunction(() => (document.body.innerText.match(/hello from the mic/g) || []).length >= 2, { timeout: 8000 });
+    const voiced = await (await fetch(mockUrl + '/api/test/stats')).json();
+    if (voiced.wsOpen) {
+      assert(voiced.wsBinary >= 1, 'binary audio frames ' + voiced.wsBinary);
+      assert(voiced.wsAudioEnd >= 1, 'audioEnd ' + voiced.wsAudioEnd);
+      assert(voiced.wsBarge >= 1, 'bargeIn ' + voiced.wsBarge);
+    }
 
     await page.click('#endCallBtn');
     await page.waitForFunction(() => document.getElementById('callState').textContent === 'TAP TO START');
@@ -481,9 +494,9 @@ async function browserTests(origin, mockUrl) {
       }
       return { names, urls };
     });
-    assert(cacheReport.names.includes('wilson-jarvis-v7'), JSON.stringify(cacheReport.names));
+    assert(cacheReport.names.includes('wilson-jarvis-v11'), JSON.stringify(cacheReport.names));
     assert(!cacheReport.urls.some((u) => u.includes('ntfy.sh') || u.includes('/api/')), JSON.stringify(cacheReport.urls));
-    assert(cacheReport.urls.some((u) => u.includes('voice.js')), 'voice.js not cached');
+    assert(cacheReport.urls.some((u) => u.includes('voice-improved.js')), 'voice-improved.js not cached');
     assert(cacheReport.urls.some((u) => u.includes('cloud.js')), 'cloud.js not cached');
 
     const deniedCtx = await browser.createBrowserContext();
