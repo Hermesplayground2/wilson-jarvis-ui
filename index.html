@@ -16,15 +16,15 @@
 <script>
   // Auto-reload if service worker cache is stale
   (function() {
-    const VERSION = '13';
+    const VERSION = '14';
     try {
       const stored = localStorage.getItem('wilson.version');
       if (stored !== VERSION) {
         localStorage.setItem('wilson.version', VERSION);
-        const wipe = (window.caches && caches.keys)
-          ? caches.keys().then((keys) => Promise.all(keys.map((k) => caches.delete(k)))).catch(() => {})
-          : Promise.resolve();
-        wipe.then(() => location.reload());
+        if ('serviceWorker' in navigator) {
+          caches.keys().then(keys => keys.forEach(k => caches.delete(k)));
+        }
+        location.reload();
         return;
       }
     } catch (e) {}
@@ -208,13 +208,14 @@
   .watch-symbol { font-weight: 700; font-size: 16px; letter-spacing: 0.4px; color: #c8e6ff; }
   .watch-price { font-size: 18px; font-weight: 700; font-variant-numeric: tabular-nums; }
   .watch-change { font-size: 14px; font-weight: 700; margin-top: 2px; }
+  .up { color: var(--up); }
+  .down { color: var(--down); }
+
   .watch-item > div:first-child { min-width: 0; flex: 1; }
   .watch-item > div:last-child { flex-shrink: 0; text-align: right; }
   .watch-item .watch-change { overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
   .tile .sub.up { color: var(--up); }
   .tile .sub.down { color: var(--down); }
-  .up { color: var(--up); }
-  .down { color: var(--down); }
   a.watch-symbol { color: var(--accent); text-decoration: underline; text-underline-offset: 3px; }
   a.tile { display: block; text-decoration: none; color: inherit; }
   a.tile:active { background: #0c1c29; }
@@ -530,6 +531,53 @@
     text-transform: uppercase;
   }
   #pane-call.live .call-end { display: block; }
+  .call-url {
+    display: flex;
+    gap: 8px;
+    align-items: center;
+    margin-top: 8px;
+  }
+  .call-url input {
+    flex: 1;
+    min-width: 0;
+    min-height: 48px;
+    padding: 10px 12px;
+    background: var(--panel);
+    color: #c8e6ff;
+    border: 1px solid var(--line);
+    border-radius: 10px;
+    font-family: inherit;
+    font-size: 15px;
+    font-weight: 700;
+  }
+  .call-url input:focus {
+    border-color: var(--accent);
+    outline: none;
+    box-shadow: 0 0 0 2px rgba(123, 226, 255, 0.12);
+  }
+  .call-url input::placeholder { color: var(--mid); opacity: 1; }
+  .call-url button {
+    min-height: 48px;
+    padding: 0 14px;
+    background: var(--panel);
+    color: var(--accent);
+    border: 1px solid var(--line);
+    border-radius: 10px;
+    font-family: inherit;
+    font-size: 15px;
+    font-weight: 700;
+    touch-action: manipulation;
+  }
+  .call-url-msg, .call-key-hint {
+    margin: 4px 2px 0;
+    font-size: 14px;
+    font-weight: 700;
+    line-height: 1.35;
+    color: #c8e6ff;
+  }
+  .call-url-msg:empty { display: none; }
+  .call-url-msg.ok { color: var(--up); }
+  .call-key-hint { color: var(--accent); }
   .call-hint {
     margin: 8px 2px;
     font-size: 16px;
@@ -925,6 +973,12 @@
         <div id="callBot" class="call-bot">Voice</div>
         <button type="button" id="callSetupBtn" class="call-setup">Setup</button>
       </div>
+      <div class="call-url">
+        <input id="callUrlInline" type="url" inputmode="url" autocapitalize="none" autocomplete="off" spellcheck="false" enterkeyhint="done" placeholder="https://your-tunnel.example" aria-label="Voice server URL">
+        <button type="button" id="callUrlSave">Save</button>
+      </div>
+      <div id="callUrlMsg" class="call-url-msg" role="status"></div>
+      <p id="callKeyHint" class="call-key-hint"></p>
       <button type="button" id="callOrb" class="call-orb idle" aria-label="Start call">Start</button>
       <div id="callState" class="call-state idle" aria-live="polite">TAP TO START</div>
       <div class="call-bots">
@@ -959,6 +1013,8 @@
       <div class="trade-actions">
         <button type="button" class="hud-btn" id="tradeSetup">Setup Alpaca Keys</button>
         <button type="button" class="hud-btn" id="tradeDemo">Demo account</button>
+        <button type="button" class="hud-btn" id="rumSimBtn">Simulate RUM Fluctuation</button>
+        <button type="button" class="hud-btn" id="tradeCLI">Alpaca CLI Guide</button>
       </div>
       <p class="trade-links">Paper orders stay on this phone. <a href="https://app.alpaca.markets/signup" target="_blank" rel="noopener noreferrer">Alpaca paper signup</a> · <a href="https://docs.alpaca.markets/us/docs/paper-trading" target="_blank" rel="noopener noreferrer">paper trading docs</a></p>
       <section class="svc-card" id="tradeAccount">
@@ -1020,7 +1076,7 @@
       <input id="callUrl" type="url" inputmode="url" autocapitalize="none" autocomplete="off" spellcheck="false" placeholder="https://your-tunnel.example">
       <label for="callTopic">ntfy topic</label>
       <input id="callTopic" type="text" autocapitalize="none" autocomplete="off" spellcheck="false" placeholder="topic name">
-      <p class="call-sheet-help">One-time link, then this sheet: index.html#pane-call&amp;k=…&amp;u=…&amp;t=… The key is saved on this phone and stripped from the address bar. It is never put in the repo.</p>
+      <p class="call-sheet-help">The server URL is also on the Voice tab, because a tunnel address changes whenever it restarts. One-time link: index.html#pane-call&amp;k=…&amp;u=…&amp;t=… The key is saved on this phone and stripped from the address bar. It is never put in the repo.</p>
       <div class="call-sheet-actions">
         <button type="submit" id="callSaveBtn">Save</button>
         <button type="button" id="callPingBtn">Test connection</button>
@@ -1053,7 +1109,7 @@
   </div>
 </div>
 
-<script src="voice.js"></script>
+<script src="voice-improved.js"></script>
 <script src="cloud.js"></script>
 <script>
   const $ = (id) => document.getElementById(id);
@@ -1304,7 +1360,7 @@
       p.classList.toggle('leaving', false);
     });
     document.querySelectorAll('.nav-btn').forEach(b => b.classList.toggle('active', b.dataset.pane === id));
-    // Leave a setup fragment (#pane-call&k=…) alone so voice.js can save it
+    // Leave a setup fragment (#pane-call&k=…) alone so voice-improved.js can save it
     // and strip it. After that, the hash is only the pane id.
     const hash = location.hash || '';
     const setupStillThere = /(^#|&)(k|u|t)=/.test(hash);
@@ -1606,7 +1662,7 @@
       location.reload();
     });
     window.addEventListener('load', () => {
-      navigator.serviceWorker.register('./sw.js?v=13').catch(console.error);
+      navigator.serviceWorker.register('./sw.js?v=14').catch(console.error);
     });
   }
 
@@ -1622,7 +1678,7 @@
     return hashBody.split('&')[0].split('=')[0];
   }
   // A warm app (home-screen shortcut, or a hash-only navigation) must still
-  // open the named pane. Setup fragments stay with voice.js.
+  // open the named pane. Setup fragments stay with voice-improved.js.
   window.addEventListener('hashchange', () => {
     const id = paneFromHash();
     if (id && $(id)) switchPane(id, true);
@@ -1656,6 +1712,8 @@
   };
   let alpaca = null;
   let demoAccount = false;
+  let rumSimInterval = null;
+  let demoPositions = null;
   let quoteBusy = false;
   let quoteTimer = null;
   const quotePrices = {};
@@ -1953,7 +2011,7 @@
     if (!alpaca) {
       showTradeStatus('Loading paper account…', '');
       const script = document.createElement('script');
-      script.src = 'trading/alpaca-client.js?v=13';
+      script.src = 'trading/alpaca-client.js?v=14';
       let loaded = false;
       const timeout = setTimeout(() => {
         if (!loaded) loadFallbackClient();
@@ -2101,12 +2159,13 @@
       equity: '125000.00',
       last_equity: '123500.00'
     });
-    renderPositions([
+    demoPositions = [
       { symbol: 'SLV', qty: '100', current_price: '38.17', market_value: '3817.00', unrealized_pl: '-125.00', unrealized_plpc: '-0.0319' },
       { symbol: 'SPCX', qty: '50', current_price: '148.24', market_value: '7412.00', unrealized_pl: '234.50', unrealized_plpc: '0.0324' },
       { symbol: 'RUM', qty: '500', current_price: '4.27', market_value: '2135.00', unrealized_pl: '-89.00', unrealized_plpc: '-0.0417' },
       { symbol: 'AAPL', qty: '20', current_price: '185.42', market_value: '3708.40', unrealized_pl: '156.80', unrealized_plpc: '0.0442' }
-    ]);
+    ];
+    renderPositions(demoPositions);
     renderOrders([
       { symbol: 'TSLA', side: 'buy', type: 'limit', qty: '10', filled_qty: '0', limit_price: '240.00' },
       { symbol: 'NVDA', side: 'sell', type: 'market', qty: '5', filled_qty: '5', limit_price: null }
@@ -2115,6 +2174,8 @@
 
   if ($('tradeSetup')) $('tradeSetup').addEventListener('click', openTradeSetup);
   if ($('tradeDemo')) $('tradeDemo').addEventListener('click', loadDemoData);
+  if ($('rumSimBtn')) $('rumSimBtn').addEventListener('click', toggleRUMSimulation);
+  if ($('tradeCLI')) $('tradeCLI').addEventListener('click', showCLIGuide);
   if ($('quoteRefresh')) $('quoteRefresh').addEventListener('click', loadLiveQuotes);
   if ($('placeOrder')) $('placeOrder').addEventListener('click', async () => {
     const msg = $('orderMsg');
@@ -2152,6 +2213,119 @@
   if ($('orderType')) $('orderType').addEventListener('change', () => {
     $('orderLimit').style.display = $('orderType').value === 'limit' ? 'block' : 'none';
   });
+
+
+  function simulateRUMFluctuation() {
+    if (!demoPositions) return;
+    const rum = demoPositions.find((p) => p.symbol === 'RUM');
+    if (!rum) return;
+    const changePct = (Math.random() - 0.5) * 0.10;
+    const oldPrice = Number(rum.current_price);
+    const newPrice = Math.max(0.01, oldPrice * (1 + changePct));
+    const qty = Number(rum.qty);
+    const avgCost = (oldPrice * qty - Number(rum.unrealized_pl)) / qty;
+    const newPL = (newPrice - avgCost) * qty;
+    const newPLPct = avgCost ? ((newPrice - avgCost) / avgCost) * 100 : 0;
+    rum.current_price = newPrice.toFixed(2);
+    rum.market_value = (newPrice * qty).toFixed(2);
+    rum.unrealized_pl = newPL.toFixed(2);
+    // Alpaca-shaped decimal. renderPositions multiplies by 100 for display.
+    rum.unrealized_plpc = (newPLPct / 100).toFixed(6);
+    const totalPortfolio = demoPositions.reduce((sum, p) => sum + Number(p.market_value), 0);
+    const totalPL = demoPositions.reduce((sum, p) => sum + Number(p.unrealized_pl), 0);
+    $('acctPortfolio').textContent = formatMoney(totalPortfolio);
+    const pnlEl = $('acctPnL');
+    pnlEl.textContent = formatMoney(totalPL, true);
+    pnlEl.className = 'value ' + clsFor(totalPL);
+    renderPositions(demoPositions);
+  }
+
+  function startRUMSimulation() {
+    if (rumSimInterval) return;
+    if (!demoPositions) loadDemoData();
+    const btn = $('rumSimBtn');
+    if (btn) {
+      btn.textContent = 'Stop RUM Simulation';
+      btn.classList.add('down');
+    }
+    showTradeStatus('RUM simulation running. Prices move every 2s. Quotes above stay live.', 'warn');
+    rumSimInterval = setInterval(simulateRUMFluctuation, 2000);
+  }
+
+  function stopRUMSimulation() {
+    if (rumSimInterval) {
+      clearInterval(rumSimInterval);
+      rumSimInterval = null;
+    }
+    const btn = $('rumSimBtn');
+    if (btn) {
+      btn.textContent = 'Simulate RUM Fluctuation';
+      btn.classList.remove('down');
+    }
+    showTradeStatus('RUM simulation stopped. Quotes above stay live.', 'warn');
+  }
+
+  function toggleRUMSimulation() {
+    if (rumSimInterval) stopRUMSimulation();
+    else startRUMSimulation();
+  }
+
+  // Alpaca CLI Guide modal
+  function showCLIGuide() {
+    const guide = `
+<div style="max-height:70vh;overflow:auto;padding:12px;font-family:monospace;font-size:12px;line-height:1.5;color:#c8e6ff">
+<h3 style="color:#7be2ff;margin-bottom:12px">Alpaca CLI Quick Reference</h3>
+
+<h4 style="color:#5aff7a;margin-top:16px">Install & Auth</h4>
+<pre>pip install alpaca-cli
+alpaca login          # OAuth → paper trading (no API keys)
+alpaca config set-mode paper</pre>
+
+<h4 style="color:#5aff7a;margin-top:16px">Account & Positions</h4>
+<pre>alpaca status           # Account: cash, BP, portfolio, P&L
+alpaca pos              # All positions with live P&L
+alpaca trading account status</pre>
+
+<h4 style="color:#5aff7a;margin-top:16px">Trading</h4>
+<pre>alpaca buy 10 SPY           # Market buy
+alpaca sell 5 AAPL          # Market sell
+alpaca order buy 10 TSLA --type limit --limit-price 240
+alpaca trading orders list  # All orders (open + filled)</pre>
+
+<h4 style="color:#5aff7a;margin-top:16px">Market Data</h4>
+<pre>alpaca quote SPY            # Latest quote
+alpaca data stock latest SPY
+alpaca data stock bars SPY --timeframe 1Min --limit 100
+alpaca clock                # Market open/close, next change</pre>
+
+<h4 style="color:#5aff7a;margin-top:16px">Options & Crypto</h4>
+<pre>alpaca option chain SPY --expiration 2025-01-17
+alpaca quote BTC/USD
+alpaca buy 0.01 BTC/USD --type market</pre>
+
+<h4 style="color:#5aff7a;margin-top:16px">Output Formats</h4>
+<pre>alpaca pos --json
+alpaca quote SPY --csv
+alpaca quote SPY --jq '.ask_price'</pre>
+
+<h4 style="color:#5aff7a;margin-top:16px">Dashboard (TUI)</h4>
+<pre>alpaca dashboard</pre>
+
+<p style="margin-top:16px;color:#3c7a99">
+Default = Paper trading. Set ALPACA_LIVE_TRADE=true for live.
+Config stored in ~/.config/alpaca-cli/
+</p>
+</div>`;
+    
+    // Create modal
+    const modal = document.createElement('div');
+    modal.style.cssText = 'position:fixed;top:0;left:0;right:0;bottom:0;background:rgba(0,0,0,0.9);z-index:10000;display:flex;align-items:center;justify-content:center;padding:20px';
+    modal.innerHTML = `<div style="background:#0a1620;border:1px solid #0b1d2e;border-radius:12px;max-width:90vw;max-height:90vh;width:600px">${guide}<button onclick="this.closest('div[style*=\"position:fixed\"]').remove()" style="margin-top:16px;width:100%;padding:10px;background:#0b1d2e;border:1px solid #0b1d2e;color:#7be2ff;border-radius:8px">Close</button></div>`;
+    document.body.appendChild(modal);
+    
+    // Close on backdrop click
+    modal.addEventListener('click', (e) => { if (e.target === modal) modal.remove(); });
+  }
 
   function populateTradeSymbols() {
     const sel = $('orderSymbol');

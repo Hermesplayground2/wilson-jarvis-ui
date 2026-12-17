@@ -30,5 +30,5 @@ That JSON file is the Home watchlist. `scripts/jarvis_ui_refresh.py` (and `scrip
 
 Alpaca paper trading is optional. Keys stay in the phone's local storage and are never committed. The signup link is `https://app.alpaca.markets/signup`. Account, positions and orders are the only calls that need those keys. Public quotes do not.
 
-GitHub Pages serves the default branch. Merging there publishes the page. Reopen the home-screen icon once so the new service worker (`wilson-jarvis-v13`) replaces the old cache.
+GitHub Pages serves the default branch. Merging there publishes the page. Reopen the home-screen icon once so the new service worker (`wilson-jarvis-v14`) replaces the old cache.
 
