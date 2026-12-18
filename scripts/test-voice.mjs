@@ -182,7 +182,7 @@ function scanSources() {
     assert(!/trycloudflare\.com\/[a-z0-9-]{8,}/i.test(text), name + ' contains a tunnel host');
   }
   const sw = fs.readFileSync(path.join(ROOT, 'sw.js'), 'utf8');
-  assert(sw.includes('wilson-jarvis-v14'), 'cache version');
+  assert(sw.includes('wilson-jarvis-v15'), 'cache version');
   assert(sw.includes('./voice-improved.js'), 'voice-improved.js precached');
   assert(sw.includes('./cloud.js'), 'cloud.js precached');
   assert(sw.includes('ntfy.sh'), 'ntfy bypass');
@@ -494,7 +494,7 @@ async function browserTests(origin, mockUrl) {
       }
       return { names, urls };
     });
-    assert(cacheReport.names.includes('wilson-jarvis-v14'), JSON.stringify(cacheReport.names));
+    assert(cacheReport.names.includes('wilson-jarvis-v15'), JSON.stringify(cacheReport.names));
     assert(!cacheReport.urls.some((u) => u.includes('ntfy.sh') || u.includes('/api/')), JSON.stringify(cacheReport.urls));
     assert(cacheReport.urls.some((u) => u.includes('voice-improved.js')), 'voice-improved.js not cached');
     assert(cacheReport.urls.some((u) => u.includes('cloud.js')), 'cloud.js not cached');
